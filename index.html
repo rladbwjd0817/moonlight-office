@@ -158,14 +158,8 @@
   </div>
 
   <div class="controls">
-    <button class="ctrl primary" id="playBtn">⏸ 일시정지</button>
-    <div class="speeds" role="group" aria-label="재생 속도">
-      <button data-sp="1" class="on">1x</button>
-      <button data-sp="2">2x</button>
-      <button data-sp="4">4x</button>
-    </div>
-    <button class="ctrl" id="skipBtn">⤼ 다음 일정으로</button>
-    <div class="count">AI 직원 <b id="staffCount">30</b>명 · <span id="activity">자리에서 근무 중</span></div>
+    <button class="ctrl primary" id="clockBtn">🌅 출근하기</button>
+    <div class="count">AI 직원 <b id="staffCount">30</b>명 · <span id="activity">모두 퇴근했어요 (대표님만 자리를 지켜요)</span></div>
   </div>
 
   <div class="workbar">
@@ -177,6 +171,7 @@
     <p class="date" id="repDate"></p>
     <div class="steps" id="steps"></div>
     <div id="repBody"></div>
+    <button class="ctrl primary" id="runExec" hidden style="margin-top:12px">✅ 이 안건으로 전체 원고 실행</button>
   </div>
 
   <div class="profile" id="profile">
@@ -334,45 +329,34 @@
     a.path=wp; a.target={x:tx,y:ty};
   }
 
-  // ---- clock / phases ----
-  let simMin=540;      // start 09:00 (populated)
-  let playing=true, speed=1;
-  const MIN_PER_SEC=11;
-  const DAY_START=360, DAY_END=1200;
-
-  const PHASES=[
-    {end:510,  key:'arrive',  label:'출근',      text:'출근하는 중',       act:'자리로 이동 중'},
-    {end:690,  key:'work',    label:'근무',      text:'근무 중',           act:'자리에서 근무 중'},
-    {end:780,  key:'meeting', label:'회의',      text:'회의 중',           act:'회의실에 모이는 중'},
-    {end:930,  key:'work2',   label:'근무',      text:'근무 중',           act:'자리에서 근무 중'},
-    {end:1020, key:'report',  label:'대표 보고', text:'대표 보고',         act:'팀장들이 대표실로'},
-    {end:1110, key:'work3',   label:'마무리',    text:'마무리 작업',       act:'마감 글 정리 중'},
-    {end:1200, key:'leave',   label:'퇴근·밤',   text:'퇴근하는 중',       act:'하루를 정리하고 퇴근'},
-  ];
-  function phaseAt(m){ for(const p of PHASES){ if(m<p.end) return p; } return PHASES[PHASES.length-1]; }
-  let curPhase=null;
-
+  // ---- office state (manual 출근/퇴근, real Korea time drives the sky) ----
   const meetSlots=meetingSlots(STAFF.length);
   const leads=STAFF.map((s,i)=>({s,i})).filter(o=>o.s.rank==='lead');
   const queue=ceoQueue(leads.length);
+  let officeState='off';   // off | working | meeting | reporting | executing
+  let present=false;
 
-  function applyPhase(p){
-    if(p.key==='arrive'){
-      actors.forEach((a,i)=>{ a.present=true; routeTo(a, a.s.desk.x, a.s.desk.y); });
-    } else if(p.key==='work'||p.key==='work2'||p.key==='work3'){
-      actors.forEach(a=>{ a.present=true; routeTo(a, a.s.desk.x, a.s.desk.y); });
-    } else if(p.key==='meeting'){
-      actors.forEach((a,i)=>{ const sl=meetSlots[i]||TABLE; routeTo(a, sl.x, sl.y); });
-    } else if(p.key==='report'){
-      let q=0;
-      actors.forEach(a=>{
-        if(a.s.rank==='lead'){ const sl=queue[q++]||{x:520,y:170}; routeTo(a, sl.x, sl.y); }
-        else routeTo(a, a.s.desk.x, a.s.desk.y);
-      });
-    } else if(p.key==='leave'){
-      actors.forEach((a,i)=>{ routeTo(a, ENTRANCE.x, ENTRANCE.y); a._leaving=true; });
-    }
+  function kstMinutes(){
+    const now=new Date();
+    const utc=now.getTime()+now.getTimezoneOffset()*60000;
+    const kst=new Date(utc+9*3600000);
+    return kst.getHours()*60+kst.getMinutes()+kst.getSeconds()/60;
   }
+  function isNightKST(){ const h=Math.floor(kstMinutes()/60); return h>=19||h<7; }
+
+  function clockIn(){
+    present=true; officeState='working';
+    actors.forEach(a=>{ if(!a.present){ a.present=true; a.x=ENTRANCE.x+(Math.random()*20-10); a.y=ENTRANCE.y+(Math.random()*16-8); } a._leaving=false; routeTo(a, a.s.desk.x, a.s.desk.y); });
+    refreshStateUI();
+  }
+  function clockOut(){
+    officeState='off';
+    actors.forEach(a=>{ routeTo(a, ENTRANCE.x, ENTRANCE.y); a._leaving=true; });
+    present=false; refreshStateUI();
+  }
+  function goMeeting(){ officeState='meeting'; actors.forEach((a,i)=>{ const sl=meetSlots[i]||TABLE; routeTo(a, sl.x, sl.y); }); refreshStateUI(); }
+  function goReport(){ officeState='reporting'; let q=0; actors.forEach(a=>{ if(a.s.rank==='lead'){ const sl=queue[q++]||{x:520,y:170}; routeTo(a, sl.x, sl.y); } else routeTo(a, a.s.desk.x, a.s.desk.y); }); refreshStateUI(); }
+  function backToWork(){ officeState='working'; actors.forEach(a=>routeTo(a, a.s.desk.x, a.s.desk.y)); refreshStateUI(); }
 
   // ---- bubbles ----
   let bubbleCooldown=0;
@@ -397,7 +381,7 @@
   // ---- movement ----
   function step(a, dt){
     if(a.path.length===0) return;
-    const SP = 78*dt*(1+ (speed-1)*0.0); // base; sim speed handled by dt scale
+    const SP = 78*dt; // walk speed (px/sec in world units)
     let remain=SP;
     while(remain>0 && a.path.length){
       const w=a.path[0];
@@ -424,12 +408,15 @@
   function mix(a,b,t){ const A=hx(a),B=hx(b); return 'rgb('+Math.round(A[0]+(B[0]-A[0])*t)+','+Math.round(A[1]+(B[1]-A[1])*t)+','+Math.round(A[2]+(B[2]-A[2])*t)+')'; }
   function shade(hex,d){ const a=hx(hex); const f=v=>Math.max(0,Math.min(255,v+d)); return 'rgb('+f(a[0])+','+f(a[1])+','+f(a[2])+')'; }
   const SKY_KF=[
-    {m:360, skyT:'#6a74b0',skyB:'#f1b58c',flT:'#9fb0cf',flB:'#8090b2',warm:.10,star:.15,lamp:.5, sun:.35,moon:0},
+    {m:0,   skyT:'#0f1733',skyB:'#141f45',flT:'#16224a',flB:'#0f1838',warm:.12,star:1, lamp:1,  sun:0,  moon:1},
+    {m:300, skyT:'#131d40',skyB:'#1a2752',flT:'#1b2a54',flB:'#131f44',warm:.12,star:1, lamp:1,  sun:0,  moon:1},
+    {m:360, skyT:'#6a74b0',skyB:'#f1b58c',flT:'#9fb0cf',flB:'#8090b2',warm:.12,star:.3,lamp:.6, sun:.4, moon:.2},
     {m:480, skyT:'#4f93dd',skyB:'#cfe6f6',flT:'#cfdbed',flB:'#afc0d8',warm:.05,star:0, lamp:.14,sun:1,  moon:0},
-    {m:720, skyT:'#3f86de',skyB:'#d9edfb',flT:'#d8e2f0',flB:'#b8c8dd',warm:.04,star:0, lamp:.12,sun:1,  moon:0},
-    {m:960, skyT:'#5a79c4',skyB:'#ffd79a',flT:'#cbc9db',flB:'#a9a9c6',warm:.14,star:0, lamp:.30,sun:.9, moon:0},
-    {m:1080,skyT:'#2f3f86',skyB:'#bd8f67',flT:'#2b3d6b',flB:'#20325c',warm:.18,star:.5,lamp:.7, sun:.15,moon:.7},
-    {m:1200,skyT:'#24398c',skyB:'#22376f',flT:'#223463',flB:'#1a2a53',warm:.16,star:1, lamp:1,  sun:0,  moon:1},
+    {m:780, skyT:'#3f86de',skyB:'#d9edfb',flT:'#d8e2f0',flB:'#b8c8dd',warm:.04,star:0, lamp:.12,sun:1,  moon:0},
+    {m:1020,skyT:'#5a79c4',skyB:'#ffd79a',flT:'#cbc9db',flB:'#a9a9c6',warm:.14,star:0, lamp:.30,sun:.9, moon:0},
+    {m:1140,skyT:'#2f3f86',skyB:'#bd8f67',flT:'#2b3d6b',flB:'#20325c',warm:.18,star:.5,lamp:.7, sun:.15,moon:.7},
+    {m:1260,skyT:'#24398c',skyB:'#22376f',flT:'#223463',flB:'#1a2a53',warm:.16,star:1, lamp:1,  sun:0,  moon:1},
+    {m:1440,skyT:'#0f1733',skyB:'#141f45',flT:'#16224a',flB:'#0f1838',warm:.12,star:1, lamp:1,  sun:0,  moon:1},
   ];
   function computeSky(min){
     const k=SKY_KF; if(min<=k[0].m) return k[0]; if(min>=k[k.length-1].m) return k[k.length-1];
@@ -540,7 +527,8 @@
     const W=cv.width, H=cv.height; ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H);
     const sc=W/WORLD_W; ctx.setTransform(sc,0,0,sc,0,0);
     // sky gradient top
-    const env=computeSky(simMin);
+    const mins=kstMinutes();
+    const env=computeSky(mins);
     const sky=ctx.createLinearGradient(0,0,0,CORRIDOR_Y+60);
     sky.addColorStop(0,env.skyT); sky.addColorStop(1,env.skyB);
     ctx.fillStyle=sky; ctx.fillRect(0,0,WORLD_W,WORLD_H);
@@ -557,7 +545,7 @@
     ctx.globalAlpha=1;
     // sun by day → moon by night (crossfade with the clock)
     if(env.sun>0.01){
-      const p=Math.max(0,Math.min(1,(simMin-420)/540));
+      const p=Math.max(0,Math.min(1,(mins-360)/720));
       const sx=150+p*740, sy=160-Math.sin(p*Math.PI)*96;
       ctx.save(); ctx.globalAlpha=env.sun;
       const sg=ctx.createRadialGradient(sx,sy,6,sx,sy,130);
@@ -622,36 +610,32 @@
   let last=performance.now();
   function frame(now){
     let dt=(now-last)/1000; last=now; if(dt>0.1) dt=0.1;
-    if(playing){
-      const simDt = dt*MIN_PER_SEC*speed;
-      simMin += simDt;
-      if(simMin>=DAY_END){ simMin=DAY_START; actors.forEach(a=>{ a.present=true; a.x=ENTRANCE.x+(Math.random()*20-10); a.y=ENTRANCE.y+(Math.random()*16-8); a.path=[]; a._leaving=false; }); curPhase=null; }
-      const p=phaseAt(simMin);
-      if(p!==curPhase){ curPhase=p; applyPhase(p); updatePhaseUI(p); }
-      // movement uses real dt scaled a bit by sim speed for liveliness
-      const moveScale=Math.min(3, speed);
-      actors.forEach(a=>step(a, dt*moveScale));
-      // handle leaving -> hide when reach entrance
-      actors.forEach(a=>{ if(a._leaving && a.path.length===0){ a.present=false; } });
-      maybeBubble(dt);
-      updateClock();
-    }
+    actors.forEach(a=>step(a, dt*2));
+    actors.forEach(a=>{ if(a._leaving && a.path.length===0){ a.present=false; } });
+    if(officeState==='working') maybeBubble(dt);
+    updateClock();
     draw(now/1000);
     requestAnimationFrame(frame);
   }
 
   function updateClock(){
-    const h=Math.floor(simMin/60), m=Math.floor(simMin%60);
-    const ic = (simMin>=1050||simMin<420)?'🌙':(simMin>=960?'🌇':'☀️');
-    document.getElementById('clock').textContent=ic+' '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+    const mins=kstMinutes(), h=Math.floor(mins/60), m=Math.floor(mins%60);
+    const ic = isNightKST()?'🌙':(mins>=1020?'🌇':'☀️');
+    document.getElementById('clock').textContent=ic+' '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+' KST';
+    document.getElementById('daylabel').textContent = officeState==='off'?'퇴근 상태':(isNightKST()?'야근 중':'근무 중');
   }
-  function updatePhaseUI(p){
-    document.getElementById('phaseText').textContent=p.text;
-    document.getElementById('daylabel').textContent=p.label;
-    document.getElementById('activity').textContent=p.act;
-    const dot=document.getElementById('phaseDot');
-    const col = p.key==='meeting'?'#c9b8ff': p.key==='report'?'#fbf3c4': p.key.startsWith('work')?'#b8f0dd': p.key==='leave'?'#ff9db0':'#8fb7ff';
-    dot.style.background=col; dot.style.boxShadow='0 0 10px '+col;
+  function refreshStateUI(){
+    const night=isNightKST();
+    const map={ off:['퇴근 상태','#8fb7ff','모두 퇴근했어요 (대표님만 자리를 지켜요)'],
+                working:[night?'야근 중 🌙':'근무 중', night?'#ff9db0':'#b8f0dd', night?'밤에도 일하는 중이에요':'자리에서 근무 중'],
+                meeting:['회의 중','#c9b8ff','회의 테이블에 모이는 중'],
+                reporting:['대표 보고','#fbf3c4','팀장들이 대표님께 보고 중'],
+                executing:['안건 실행 중','#9ff0cf','승인된 안건으로 전체 원고 작성 중'] };
+    const s=map[officeState]||map.off;
+    document.getElementById('phaseText').textContent=s[0];
+    const dot=document.getElementById('phaseDot'); dot.style.background=s[1]; dot.style.boxShadow='0 0 10px '+s[1];
+    const act=document.getElementById('activity'); if(act) act.textContent=s[2];
+    const cb=document.getElementById('clockBtn'); if(cb) cb.textContent = present?'🌙 퇴근하기':'🌅 출근하기';
   }
 
   // ---- interaction ----
@@ -691,15 +675,7 @@
   document.getElementById('pClose').addEventListener('click',()=>{ selected=null; hideProfile(); });
 
   // controls
-  const playBtn=document.getElementById('playBtn');
-  playBtn.addEventListener('click',()=>{ playing=!playing; playBtn.textContent=playing?'⏸ 일시정지':'▶ 재생'; });
-  document.querySelectorAll('.speeds button').forEach(b=>b.addEventListener('click',()=>{
-    document.querySelectorAll('.speeds button').forEach(x=>x.classList.remove('on'));
-    b.classList.add('on'); speed=+b.dataset.sp;
-  }));
-  document.getElementById('skipBtn').addEventListener('click',()=>{
-    const p=phaseAt(simMin); simMin = Math.min(DAY_END-1, p.end+0.5);
-  });
+  document.getElementById('clockBtn').addEventListener('click',()=>{ if(present) clockOut(); else clockIn(); });
 
   // ---- real AI pipeline: the office actually asks Claude and produces a briefing ----
   const STEP_DEFS=[['research','🔎 트렌드 조사'],['strategy1','💡 콘텐츠 기획'],['strategy2','✍️ 원고 작성'],['secretary','📋 비서실 보고']];
@@ -708,13 +684,14 @@
   function esc(t){ return (t==null?'':String(t)); }
   function card(title){ const c=document.createElement('div'); c.className='rcard'; const h=document.createElement('h3'); h.textContent=title; c.appendChild(h); document.getElementById('repBody').appendChild(c); return c; }
   function notice(msg){ const n=document.createElement('div'); n.className='notice'; n.textContent=msg; document.getElementById('repBody').appendChild(n); }
-  function nudge(phase){ const map={meeting:720, report:960}; if(map[phase]!=null) simMin=map[phase]; }
+  let ctxForExec=null;
 
   const P1=n=>`너는 한국 네이버 블로그 트렌드 조사 담당자야. 블로그 주제: "${n}". 지금 사람들이 네이버에 실제로 검색할 법한, 이 주제에 맞는 '블로그 글감 키워드' 6개를 제안해. 각 키워드는 '지역+특징+대상/상호' 조합처럼 구체적으로. 반드시 JSON만 출력: {"keywords":[{"keyword":"...","why":"지금 좋은 이유 한 줄"}]}`;
   const P2=(n,k)=>`너는 콘텐츠 기획 담당자야. 블로그 주제: "${n}". 아래 후보 키워드 중 오늘 쓸 글 1개를 골라 기획해. 후보: ${JSON.stringify((k.keywords||[]).map(x=>x.keyword))}. 반드시 JSON만: {"pick":"고른 키워드","angle":"글의 각도 한 줄","sections":["소제목1","소제목2","소제목3","소제목4"]}`;
   const P3=(n,p)=>`너는 네이버 블로그 SEO 원고 담당자야. 주제: "${n}". 오늘 글: "${p.pick}", 각도: "${p.angle}". 네이버 SEO 규칙(제목과 첫 문장에 '지역+특징+상호명/키워드'를 자연스럽게 배치)에 맞춰. 말투는 친근한 반말체(~했어요ㅎㅎ). 반드시 JSON만: {"titles":["제목후보1","제목후보2"],"intro":"도입부 2~3문장, 첫 문장에 핵심 검색어 포함"}`;
   const P4=(n,p,d)=>`너는 비서실장이야. 아래 오늘 업무를 대표(쩡이)에게 '한 줄 보고'하고, 대표가 오늘 결정할 것 1가지만 제시해. 주제:"${n}" / 오늘글:"${p.pick}" / 제목후보:${JSON.stringify(d.titles||[])}. 반드시 JSON만: {"report":"한 줄 보고","decision":"대표가 결정할 것 1가지"}`;
-  function clientPrompt(step,niche,ctx){ return step==='research'?P1(niche): step==='strategy1'?P2(niche,ctx.kw): step==='strategy2'?P3(niche,ctx.plan): P4(niche,ctx.plan,ctx.draft); }
+  const P5=(n,p,d)=>{ const title=(d&&d.titles&&d.titles[0])||(p&&p.pick)||n; return `너는 네이버 블로그 원고 작성자야. 주제:"${n}". 제목:"${title}". 각도:"${(p&&p.angle)||''}". 소제목:${JSON.stringify((p&&p.sections)||[])}. 이 글의 전체 본문을 네이버 SEO(첫 문단에 핵심 검색어 자연스럽게)와 친근한 반말체(~했어요ㅎㅎ)로, 소제목마다 2~3문단, 마지막은 저장·댓글 유도로 마무리해서 써. 반드시 JSON만: {"title":"최종 제목","body":"전체 본문(문단 사이는 빈 줄, 소제목은 줄 맨 앞에 '■ ')"}`; };
+  function clientPrompt(step,niche,ctx){ return step==='research'?P1(niche): step==='strategy1'?P2(niche,ctx.kw): step==='strategy2'?P3(niche,ctx.plan): step==='secretary'?P4(niche,ctx.plan,ctx.draft): P5(niche,ctx.plan,ctx.draft); }
   // claude.ai 아티팩트 → sample 기능 사용 / Vercel 배포본 → /api/run(서버리스+Anthropic API) 사용
   async function aiStep(step, niche, ctx){
     const sample = (window.claude && window.claude.use) ? await window.claude.use('sample') : null;
@@ -732,24 +709,45 @@
     const rep=document.getElementById('report'); rep.hidden=false;
     document.getElementById('repDate').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})+' · 주제: '+niche;
     document.getElementById('repBody').innerHTML=''; setSteps();
-    playing=true;
+    document.getElementById('runExec').hidden=true;
+    if(!present) clockIn();
     try{
-      setStep('research','working'); nudge('meeting');
+      setStep('research','working'); goMeeting();
       const kw=await aiStep('research',niche,{});
       renderKeywords(kw); setStep('research','done');
       setStep('strategy1','working');
       const plan=await aiStep('strategy1',niche,{kw});
       renderPlan(plan); setStep('strategy1','done');
-      setStep('strategy2','working');
+      setStep('strategy2','working'); backToWork();
       const draft=await aiStep('strategy2',niche,{plan});
       renderDraft(draft); setStep('strategy2','done');
-      setStep('secretary','working'); nudge('report');
+      setStep('secretary','working'); goReport();
       const brief=await aiStep('secretary',niche,{plan,draft});
       renderBrief(brief); setStep('secretary','done');
+      ctxForExec={niche, plan, draft};
+      const eb=document.getElementById('runExec'); eb.hidden=false; eb.disabled=false; eb.textContent='✅ 이 안건으로 전체 원고 실행';
     }catch(e){ notice('업무 중 문제가 생겼어요: '+((e&&(e.message||e.code))||'알 수 없는 오류')+'. (claude.ai 아티팩트 또는 Vercel 배포본에서 작동해요.)'); }
     finish(btn);
   }
-  function finish(btn){ running=false; btn.disabled=false; btn.textContent='🌙 다시 돌리기'; }
+  function finish(btn){ running=false; btn.disabled=false; btn.textContent='🌙 다시 보고받기'; if(officeState!=='off') backToWork(); }
+  async function executeDecision(){
+    if(running || !ctxForExec) return; running=true;
+    const eb=document.getElementById('runExec'); eb.disabled=true; eb.textContent='원고 작성 중…';
+    officeState='executing'; refreshStateUI();
+    try{
+      const post=await aiStep('execute', ctxForExec.niche, {plan:ctxForExec.plan, draft:ctxForExec.draft});
+      renderFullPost(post);
+    }catch(e){ notice('실행 중 문제가 생겼어요: '+((e&&(e.message||e.code))||'알 수 없는 오류')); }
+    running=false; eb.disabled=false; eb.textContent='✅ 다시 실행'; officeState='working'; refreshStateUI();
+  }
+  function renderFullPost(p){
+    const c=card('📝 안건 실행 — 완성된 블로그 원고');
+    const t=document.createElement('div'); t.className='titlepick'; t.textContent=esc(p.title); c.appendChild(t);
+    const body=document.createElement('div'); body.className='intro'; body.textContent=esc(p.body); c.appendChild(body);
+    const cp=document.createElement('button'); cp.className='copybtn'; cp.textContent='전체 원고 복사';
+    cp.addEventListener('click',()=>{ const ok=()=>{ cp.textContent='복사됐어요 ✓'; setTimeout(()=>cp.textContent='전체 원고 복사',1500); }; const txt=esc(p.title)+'\n\n'+esc(p.body); try{ navigator.clipboard.writeText(txt).then(ok,()=>fallbackCopy(txt,ok)); }catch(_){ fallbackCopy(txt,ok); } });
+    c.appendChild(cp);
+  }
   function renderKeywords(kw){ const c=card('🔎 트렌드 조사 — 오늘의 키워드 후보'); const ul=document.createElement('ul'); (kw.keywords||[]).forEach(o=>{ const li=document.createElement('li'); const b=document.createElement('span'); b.className='kw'; b.textContent=esc(o.keyword); const m=document.createElement('span'); m.className='muted'; m.textContent=o.why?(' — '+esc(o.why)):''; li.appendChild(b); li.appendChild(m); ul.appendChild(li); }); c.appendChild(ul); }
   function renderPlan(p){ const c=card('💡 콘텐츠 기획 — 오늘 쓸 글'); const pk=document.createElement('div'); pk.className='titlepick'; pk.textContent='▶ '+esc(p.pick); const an=document.createElement('div'); an.className='muted'; an.textContent=esc(p.angle); const ul=document.createElement('ul'); (p.sections||[]).forEach(s=>{ const li=document.createElement('li'); li.textContent=esc(s); ul.appendChild(li); }); c.appendChild(pk); c.appendChild(an); c.appendChild(ul); }
   function renderDraft(d){ const c=card('✍️ 원고 작성 — SEO 제목 & 도입부'); (d.titles||[]).forEach(t=>{ const tt=document.createElement('div'); tt.className='titlepick'; tt.textContent='· '+esc(t); c.appendChild(tt); }); const intro=document.createElement('div'); intro.className='intro'; intro.textContent=esc(d.intro); c.appendChild(intro); const cp=document.createElement('button'); cp.className='copybtn'; cp.textContent='제목·도입부 복사'; cp.addEventListener('click',()=>copyText(((d.titles||[])[0]||'')+'\n\n'+(d.intro||''), cp)); c.appendChild(cp); }
@@ -757,9 +755,10 @@
   function copyText(txt,btn){ const ok=()=>{ btn.textContent='복사됐어요 ✓'; setTimeout(()=>btn.textContent='제목·도입부 복사',1500); }; try{ navigator.clipboard.writeText(txt).then(ok,()=>fallbackCopy(txt,ok)); }catch(e){ fallbackCopy(txt,ok); } }
   function fallbackCopy(txt,ok){ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); ok(); }catch(_){} document.body.removeChild(ta); }
   document.getElementById('runAI').addEventListener('click', runDay);
+  document.getElementById('runExec').addEventListener('click', executeDecision);
 
-  // init
-  function boot(){ fit(); curPhase=phaseAt(simMin); applyPhase(curPhase); actors.forEach(a=>{a.path=[];}); updatePhaseUI(curPhase); updateClock(); }
+  // init — office starts empty (대표만 자리), 직원은 '출근하기'를 눌러야 들어옴
+  function boot(){ fit(); actors.forEach(a=>{ a.present=false; a.path=[]; a._leaving=false; }); officeState='off'; present=false; refreshStateUI(); updateClock(); }
   window.addEventListener('resize',fit);
   boot();
   requestAnimationFrame(frame);

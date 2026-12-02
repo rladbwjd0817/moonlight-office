@@ -17,6 +17,10 @@ function buildPrompt(step, b) {
     return `너는 네이버 블로그 SEO 원고 담당자야. 주제: "${n}". 오늘 글: "${b.plan && b.plan.pick}", 각도: "${b.plan && b.plan.angle}". 네이버 SEO 규칙(제목과 첫 문장에 '지역+특징+상호명/키워드'를 자연스럽게 배치)에 맞춰. 말투는 친근한 반말체(~했어요ㅎㅎ). 반드시 JSON만: {"titles":["제목후보1","제목후보2"],"intro":"도입부 2~3문장, 첫 문장에 핵심 검색어 포함"}`;
   if (step === "secretary")
     return `너는 비서실장이야. 아래 오늘 업무를 대표(쩡이)에게 '한 줄 보고'하고, 대표가 오늘 결정할 것 1가지만 제시해. 주제:"${n}" / 오늘글:"${b.plan && b.plan.pick}" / 제목후보:${JSON.stringify((b.draft && b.draft.titles) || [])}. 반드시 JSON만: {"report":"한 줄 보고","decision":"대표가 결정할 것 1가지"}`;
+  if (step === "execute") {
+    const title = (b.draft && b.draft.titles && b.draft.titles[0]) || (b.plan && b.plan.pick) || n;
+    return `너는 네이버 블로그 원고 작성자야. 주제:"${n}". 제목:"${title}". 각도:"${(b.plan && b.plan.angle) || ""}". 소제목:${JSON.stringify((b.plan && b.plan.sections) || [])}. 이 글의 전체 본문을 네이버 SEO(첫 문단에 핵심 검색어 자연스럽게)와 친근한 반말체(~했어요ㅎㅎ)로, 소제목마다 2~3문단, 마지막은 저장·댓글 유도로 마무리해서 써. 반드시 JSON만: {"title":"최종 제목","body":"전체 본문(문단 사이는 빈 줄, 소제목은 줄 맨 앞에 '■ ')"}`;
+  }
   return null;
 }
 
@@ -53,7 +57,7 @@ export default async function handler(req, res) {
     const anthropic = new Anthropic({ apiKey: key });
     const msg = await anthropic.messages.create({
       model: MODEL,
-      max_tokens: 1500,
+      max_tokens: body.step === "execute" ? 3200 : 1500,
       messages: [{ role: "user", content: prompt }],
     });
     const text = (msg.content || []).map((blk) => (blk.type === "text" ? blk.text : "")).join("").trim();
