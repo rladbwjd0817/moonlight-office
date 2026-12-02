@@ -684,6 +684,14 @@
   function esc(t){ return (t==null?'':String(t)); }
   function card(title){ const c=document.createElement('div'); c.className='rcard'; const h=document.createElement('h3'); h.textContent=title; c.appendChild(h); document.getElementById('repBody').appendChild(c); return c; }
   function notice(msg){ const n=document.createElement('div'); n.className='notice'; n.textContent=msg; document.getElementById('repBody').appendChild(n); }
+  function aiError(e, where){
+    const msg=(e&&(e.message||e.code))||'';
+    if(/API[_ ]?KEY|환경변수/i.test(msg)){
+      notice('🌙 이 오피스는 쩡이가 자기 용도로 만든 거예요. 공개 버전에서는 AI 업무가 꺼져 있어요 — 실제 조사·원고 작성은 제작자(쩡이)의 claude.ai 오피스에서 돌아가요.');
+    } else {
+      notice(where+' 중 문제가 생겼어요: '+(msg||'알 수 없는 오류')+'. 잠시 후 다시 시도해보세요.');
+    }
+  }
   let ctxForExec=null;
 
   const P1=n=>`너는 한국 네이버 블로그 트렌드 조사 담당자야. 블로그 주제: "${n}". 지금 사람들이 네이버에 실제로 검색할 법한, 이 주제에 맞는 '블로그 글감 키워드' 6개를 제안해. 각 키워드는 '지역+특징+대상/상호' 조합처럼 구체적으로. 반드시 JSON만 출력: {"keywords":[{"keyword":"...","why":"지금 좋은 이유 한 줄"}]}`;
@@ -726,7 +734,7 @@
       renderBrief(brief); setStep('secretary','done');
       ctxForExec={niche, plan, draft};
       const eb=document.getElementById('runExec'); eb.hidden=false; eb.disabled=false; eb.textContent='✅ 이 안건으로 전체 원고 실행';
-    }catch(e){ notice('업무 중 문제가 생겼어요: '+((e&&(e.message||e.code))||'알 수 없는 오류')+'. (claude.ai 아티팩트 또는 Vercel 배포본에서 작동해요.)'); }
+    }catch(e){ aiError(e,'업무'); }
     finish(btn);
   }
   function finish(btn){ running=false; btn.disabled=false; btn.textContent='🌙 다시 보고받기'; if(officeState!=='off') backToWork(); }
@@ -737,7 +745,7 @@
     try{
       const post=await aiStep('execute', ctxForExec.niche, {plan:ctxForExec.plan, draft:ctxForExec.draft});
       renderFullPost(post);
-    }catch(e){ notice('실행 중 문제가 생겼어요: '+((e&&(e.message||e.code))||'알 수 없는 오류')); }
+    }catch(e){ aiError(e,'실행'); }
     running=false; eb.disabled=false; eb.textContent='✅ 다시 실행'; officeState='working'; refreshStateUI();
   }
   function renderFullPost(p){
