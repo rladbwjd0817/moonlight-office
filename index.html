@@ -1,0 +1,767 @@
+<title>Moonlight Office</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: a dark "night office" stage (canvas) with a glass control bar above
+     and a slide-up profile card. Committed single dark "moonlight" world. */
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap');
+  :root{
+    --night:#16255f; --night2:#1d2f72; --panel:#243a86; --panel2:#2d4596;
+    --moon:#ffe08a; --lilac:#cfe0ff; --pink:#ffc79b; --mint:#bfe8c9;
+    --gold:#ffcf6b; --warm:#ffb86b;
+    --fg:#f5efdd; --muted:#b9c2e8; --line:rgba(255,255,255,.12);
+    --glow:rgba(255,207,107,.35);
+    color-scheme:dark;
+    --disp:'Space Grotesk',system-ui,sans-serif;
+    --body:'Inter',system-ui,sans-serif;
+    --pixel:'Press Start 2P',system-ui,monospace;
+  }
+  *{box-sizing:border-box}
+  body{
+    background:
+      radial-gradient(1000px 520px at 50% 128%, rgba(255,184,107,.20) 0%, transparent 60%),
+      radial-gradient(1300px 760px at 50% -25%, #2f4aa0 0%, transparent 62%),
+      linear-gradient(180deg,#1a2c6e,#14214d);
+    color:var(--fg); font-family:var(--body); margin:0;
+    min-height:100%;
+  }
+  .wrap{
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+    padding-block:18px 28px;
+    max-width:1120px; margin:0 auto;
+  }
+  header.top{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:14px}
+  .logo{
+    width:40px;height:40px;border-radius:12px;flex:none;
+    display:grid;place-items:center;font-size:20px;
+    background:linear-gradient(145deg,var(--panel2),var(--night2));
+    border:1px solid var(--line); box-shadow:0 0 22px var(--glow);
+  }
+  .brand h1{font-family:var(--pixel); font-size:15px; margin:0; letter-spacing:.5px; line-height:1.4}
+  .brand p{margin:2px 0 0; color:var(--muted); font-size:12.5px}
+  .brand .accent{color:var(--moon)}
+  .spacer{flex:1 1 auto; min-width:8px}
+  .clock{
+    text-align:right; font-family:var(--pixel); font-size:16px; color:var(--moon);
+    line-height:1.5; text-shadow:0 0 14px rgba(251,243,196,.4)
+  }
+  .clock small{display:block; font-family:var(--body); font-size:11px; color:var(--muted); letter-spacing:.5px}
+
+  .stage-wrap{
+    position:relative; border-radius:20px; overflow:hidden;
+    border:1px solid var(--line);
+    box-shadow:0 24px 60px -24px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.03);
+    background:#111f52;
+  }
+  canvas{display:block; width:100%; height:auto; cursor:pointer; touch-action:manipulation}
+  .phase-badge{
+    position:absolute; top:12px; left:12px; z-index:3;
+    display:flex; align-items:center; gap:8px;
+    background:rgba(18,14,38,.72); backdrop-filter:blur(8px);
+    border:1px solid var(--line); border-radius:999px; padding:7px 13px;
+    font-size:12.5px; font-weight:600; letter-spacing:.3px;
+  }
+  .phase-badge .dot{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}
+  .hint{
+    position:absolute; bottom:12px; right:12px; z-index:3;
+    background:rgba(18,14,38,.62); border:1px solid var(--line); border-radius:999px;
+    padding:6px 12px; font-size:11.5px; color:var(--muted);
+  }
+
+  .controls{display:flex; gap:9px; flex-wrap:wrap; align-items:center; margin-top:14px}
+  button.ctrl{
+    font-family:var(--body); font-size:13px; font-weight:600; color:var(--fg);
+    background:linear-gradient(145deg,var(--panel),var(--night2));
+    border:1px solid var(--line); border-radius:11px; padding:9px 14px; cursor:pointer;
+    transition:transform .08s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  button.ctrl:hover{border-color:var(--lilac)}
+  button.ctrl:active{transform:translateY(1px)}
+  button.ctrl:focus-visible{outline:2px solid var(--lilac); outline-offset:2px}
+  button.ctrl.primary{background:linear-gradient(145deg,#4b3a86,#372b66); box-shadow:0 0 18px var(--glow)}
+  .speeds{display:flex; gap:4px; background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:12px; padding:3px}
+  .speeds button{
+    border:none; background:transparent; color:var(--muted); font-family:var(--body);
+    font-weight:700; font-size:12.5px; padding:6px 11px; border-radius:9px; cursor:pointer;
+  }
+  .speeds button.on{background:var(--moon); color:#2a2208}
+  .count{margin-left:auto; color:var(--muted); font-size:12.5px; display:flex; gap:6px; align-items:center}
+  .count b{color:var(--fg)}
+
+  /* Profile card */
+  .profile{
+    margin-top:14px; border:1px solid var(--line); border-radius:16px; padding:16px;
+    background:linear-gradient(160deg,var(--panel),var(--night2));
+    display:none; gap:14px; align-items:flex-start;
+  }
+  .profile.show{display:flex}
+  .avatar{
+    width:62px;height:62px;border-radius:14px;flex:none; position:relative;
+    background:rgba(255,255,255,.05); border:1px solid var(--line); overflow:hidden;
+  }
+  .avatar canvas{position:absolute; inset:0; width:100%; height:100%}
+  .p-body{min-width:0; flex:1}
+  .p-name{font-family:var(--disp); font-size:19px; font-weight:700; margin:0; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .p-tag{font-size:11px; font-weight:700; letter-spacing:.4px; padding:2px 8px; border-radius:999px; background:rgba(201,184,255,.16); color:var(--lilac)}
+  .p-tag.lead{background:rgba(251,243,196,.18); color:var(--moon)}
+  .p-role{color:var(--muted); font-size:13px; margin:3px 0 0}
+  .p-think{
+    margin-top:10px; font-size:14px; line-height:1.5; color:var(--fg);
+    border-left:2px solid var(--lilac); padding:2px 0 2px 12px; font-style:italic;
+  }
+  .p-close{margin-left:auto; flex:none; background:transparent; border:none; color:var(--muted); font-size:20px; cursor:pointer; line-height:1; padding:2px 6px}
+  .p-close:hover{color:var(--fg)}
+
+  .workbar{display:flex; gap:9px; flex-wrap:wrap; align-items:center; margin-top:10px}
+  .workbar input{flex:1 1 240px; min-width:0; font-family:var(--body); font-size:13px; color:var(--fg); background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:11px; padding:10px 12px}
+  .workbar input:focus{outline:2px solid var(--lilac); outline-offset:1px}
+  .report{margin-top:14px; border:1px solid var(--line); border-radius:16px; padding:16px 16px 18px; background:linear-gradient(160deg,var(--panel),var(--night2))}
+  .report h2{font-family:var(--disp); font-size:17px; margin:0 0 2px}
+  .report .date{color:var(--muted); font-size:12px; margin:0 0 12px}
+  .steps{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:6px}
+  .steps .st{font-size:12px; padding:5px 10px; border-radius:999px; border:1px solid var(--line); color:var(--muted)}
+  .steps .st.working{color:var(--moon); border-color:rgba(255,224,138,.45)}
+  .steps .st.done{color:var(--mint); border-color:rgba(191,232,201,.45)}
+  .rcard{border:1px solid var(--line); border-radius:12px; padding:12px 13px; margin-top:10px; background:rgba(255,255,255,.03)}
+  .rcard h3{font-size:13px; margin:0 0 7px; color:var(--lilac); font-family:var(--disp); letter-spacing:.3px}
+  .rcard ul{margin:0; padding-left:18px} .rcard li{font-size:13.5px; line-height:1.55; margin:3px 0}
+  .rcard .kw{color:var(--fg); font-weight:600}
+  .rcard .muted{color:var(--muted); font-size:12.5px}
+  .titlepick{font-size:14px; font-weight:600; margin:4px 0; color:var(--fg)}
+  .intro{font-size:13.5px; line-height:1.6; white-space:pre-wrap; background:rgba(0,0,0,.18); border-radius:9px; padding:10px 12px; margin-top:6px}
+  .copybtn{margin-top:9px; font-size:12.5px; font-weight:600; color:#2a2208; background:var(--moon); border:none; border-radius:9px; padding:7px 12px; cursor:pointer}
+  .notice{font-size:13px; color:var(--moon); background:rgba(255,224,138,.1); border:1px solid rgba(255,224,138,.3); border-radius:10px; padding:11px 13px; margin-top:8px; line-height:1.55}
+  footer.cred{margin-top:18px; color:var(--muted); font-size:11.5px; line-height:1.6; text-align:center}
+  footer.cred a{color:var(--lilac); text-decoration:none}
+  @media (max-width:520px){
+    .brand h1{font-size:12px}
+    .clock{font-size:14px}
+    .count{width:100%; margin-left:0}
+  }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="logo">🌙</div>
+    <div class="brand">
+      <h1>MOONLIGHT</h1>
+      <p>쩡이의 <span class="accent">AI 오피스</span> · 달빛 아래 콘텐츠 본부</p>
+    </div>
+    <div class="spacer"></div>
+    <div class="clock"><span id="clock">09:00</span><small id="daylabel">업무 중</small></div>
+  </header>
+
+  <div class="stage-wrap">
+    <div class="phase-badge"><span class="dot" id="phaseDot"></span><span id="phaseText">근무 중</span></div>
+    <canvas id="stage" width="1040" height="660" aria-label="Moonlight AI 오피스 — 직원들이 일하는 사무실 장면"></canvas>
+    <div class="hint">직원을 눌러보세요 👆</div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl primary" id="playBtn">⏸ 일시정지</button>
+    <div class="speeds" role="group" aria-label="재생 속도">
+      <button data-sp="1" class="on">1x</button>
+      <button data-sp="2">2x</button>
+      <button data-sp="4">4x</button>
+    </div>
+    <button class="ctrl" id="skipBtn">⤼ 다음 일정으로</button>
+    <div class="count">AI 직원 <b id="staffCount">30</b>명 · <span id="activity">자리에서 근무 중</span></div>
+  </div>
+
+  <div class="workbar">
+    <input id="niche" value="울산 로컬 맛집·카페 + 여행 리뷰 (내돈내산)" aria-label="블로그 주제" />
+    <button class="ctrl primary" id="runAI">🌙 오늘 업무 시작 (AI)</button>
+  </div>
+  <div class="report" id="report" hidden>
+    <h2>🌙 오늘의 Moonlight 브리핑</h2>
+    <p class="date" id="repDate"></p>
+    <div class="steps" id="steps"></div>
+    <div id="repBody"></div>
+  </div>
+
+  <div class="profile" id="profile">
+    <div class="avatar"><canvas id="avatarCanvas" width="124" height="124"></canvas></div>
+    <div class="p-body">
+      <p class="p-name"><span id="pName">—</span><span class="p-tag" id="pTag">팀원</span></p>
+      <p class="p-role" id="pRole">—</p>
+      <p class="p-think" id="pThink">—</p>
+    </div>
+    <button class="p-close" id="pClose" aria-label="닫기">✕</button>
+  </div>
+
+  <footer class="cred">
+    🌙 <b>MOONLIGHT</b> — 쩡이가 기획·디자인한 1인 콘텐츠 AI 오피스<br>
+    영감을 준 원작 픽셀 오피스: 갓생맘 🎀 <a href="https://www.instagram.com/godseng.mom/" target="_blank" rel="noreferrer">@godseng.mom</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const WORLD_W=1040, WORLD_H=660;
+  const CORRIDOR_Y=330;            // walking line
+  const ENTRANCE={x:60,y:CORRIDOR_Y};
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- Teams (12) : id, label, icon, accent tint ----
+  const TEAMS=[
+    {id:'research',  name:'트렌드 조사팀', icon:'🔎', tint:'#8fb7ff'},
+    {id:'brand',     name:'브랜드 톤 분석팀', icon:'🌙', tint:'#c9b8ff'},
+    {id:'strategy1', name:'콘텐츠 기획팀', icon:'💡', tint:'#fbe08a'},
+    {id:'qa',        name:'신뢰 검수팀', icon:'🛡️', tint:'#9ff0cf'},
+    {id:'strategy2', name:'원고 작성팀', icon:'✍️', tint:'#ffb0d4'},
+    {id:'reels',     name:'숏폼 제작팀', icon:'🎬', tint:'#ff9db0'},
+    {id:'carousel',  name:'사진·썸네일팀', icon:'🖼️', tint:'#b6a8ff'},
+    {id:'partner',   name:'체험단·협찬팀', icon:'💌', tint:'#9ff0cf'},
+    {id:'finance',   name:'수익·정산팀', icon:'🧾', tint:'#fbe08a'},
+    {id:'review',    name:'성과 리뷰팀', icon:'📈', tint:'#ff9db0'},
+    {id:'ops',       name:'미래 커리어실', icon:'🎓', tint:'#8fb7ff'},
+    {id:'secretary', name:'비서실', icon:'📋', tint:'#c9b8ff'},
+  ];
+  // room rectangles: 6 top, 6 bottom
+  const SIDE=44, TOPY=150, BOTY=392, RH=118;
+  const COLW=(WORLD_W-SIDE*2)/6, RW=COLW-20;
+  TEAMS.forEach((t,i)=>{
+    const col=i%6, top=i<6;
+    t.x = SIDE + col*COLW + 10;
+    t.y = top?TOPY:BOTY;
+    t.w = RW; t.h = RH;
+    t.cx = t.x + t.w/2;
+    t.door = {x:t.cx, y:CORRIDOR_Y};
+  });
+  const teamById={}; TEAMS.forEach(t=>teamById[t.id]=t);
+
+  // CEO office
+  const CEO_ROOM={x:400,y:40,w:240,h:84};
+  const CEO_DESK={x:520,y:92};
+
+  // ---- Staff ----
+  const SKIN='#ffdcc4';
+  const S=(team,rank,name,role,c,th)=>({team,rank,name,role,hair:c[0],shirt:c[1],accent:c[2],thoughts:th});
+  const STAFF=[
+    S('research','lead','서지안','트렌드 조사 팀장',['#6b3d34','#fff3b0','#ff8fc0'],['이번 주 울산에서 뭘 많이 검색했지?','발표일 지난 키워드는 후보에서 빼자.']),
+    S('research','member','한도윤','검색어 리서처',['#2f2a3d','#c9b8ff','#b8f0dd'],['경쟁 글 많으면 우회 키워드로.','‘울산 신상카페’ 수요가 오르는 중.']),
+    S('research','member','유하람','지역 동향 조사',['#8a4a3c','#b8f0dd','#ff8fc0'],['새로 생긴 가게부터 리스트업.','여행 시즌 검색어도 미리 챙겨둬요.']),
+    S('brand','lead','유채린','브랜드 톤 팀장',['#372b4a','#c9b8ff','#c9b8ff'],['광고 티 나면 쩡이 톤이 아니에요.','‘~했어요ㅎㅎ’ 느낌을 지켜야 해요.']),
+    S('brand','member','문하진','정체성 점검',['#5a3450','#fff3b0','#ff8fc0'],['내돈내산이 흐려지면 다시 잡아요.','솔직 후기 톤에서 벗어났는지 봐요.']),
+    S('brand','member','서아린','채널 색깔 분석',['#3c3a4f','#ffe6f2','#c9b8ff'],['우리 블로그다운 사진 톤인지 봐요.','이웃이 기대하는 결을 지켜요.']),
+    S('strategy1','lead','정다운','콘텐츠 기획 팀장',['#c26e4b','#ff8fc0','#fff3b0'],['이번 주 다녀올 곳 3개부터 정하자.','검색 수요 높은 글감 먼저.']),
+    S('strategy1','member','오시후','글감 발굴',['#7b4a2f','#b8f0dd','#ff8fc0'],['제목을 더 구체적으로 바꿔볼까.','독자가 궁금한 건 영업시간·주차예요.']),
+    S('strategy1','member','배로운','후킹 카피',['#2c2638','#fff3b0','#c9b8ff'],['첫 줄에서 안 걸리면 다시 써요.','[내돈내산] 태그는 믿음을 줘요.']),
+    S('qa','lead','윤재이','신뢰 검수 팀장',['#2d4b46','#b8f0dd','#b8f0dd'],['과장 표현 스캔 돌립니다.','안 가본 곳을 간 것처럼 쓰면 반려예요.']),
+    S('qa','member','고은결','중복·사실 검사',['#463227','#ffe6f2','#b8f0dd'],['최근 글이랑 겹치는지 확인.','가격·주소는 사진이랑 대조해요.']),
+    S('qa','member','문세인','톤·맞춤법 검수',['#6c3a55','#c9b8ff','#fff3b0'],['과장된 표현은 바로 빼요.','오타 하나가 신뢰를 깎아요.']),
+    S('strategy2','lead','한결','원고 팀장',['#8b534a','#fff3b0','#ff8fc0'],['제목은 지역+특징+상호명 순으로.','첫 문장에 핵심 검색어 꼭 넣어요.']),
+    S('strategy2','member','조민하','본문 작성',['#33304a','#ff8fc0','#b8f0dd'],['사진 흐름 따라 문단을 나눠요.','메뉴·가격은 표로 정리하면 깔끔.']),
+    S('strategy2','member','백지오','마무리 교정',['#5d3a2c','#b8f0dd','#c9b8ff'],['마지막은 저장·댓글 유도로 닫아요.','해시태그는 상호명·지역 위주로.']),
+    S('reels','lead','송하루','숏폼 제작 팀장',['#2c2638','#ff8fc0','#ff8fc0'],['블로그 글을 15초로 쪼개보는 중.','유튜브 넓히면 여기가 바빠져요.']),
+    S('reels','member','권시우','영상 편집',['#4a3a2a','#fff3b0','#b8f0dd'],['도입 3초에 음식 클로즈업부터.','자막은 크게, 모바일 기준으로.']),
+    S('carousel','lead','이담','사진·썸네일 팀장',['#d88d68','#c9b8ff','#c9b8ff'],['원본은 복제만, 보정은 사본에만.','대표컷은 음식 제일 예쁜 걸로.']),
+    S('carousel','member','남소정','보정·레이아웃',['#3a2f4d','#ffe6f2','#ff8fc0'],['밝기만 살짝, 과보정은 안 해요.','썸네일에 가게명 한 줄 넣을까.']),
+    S('carousel','member','표하람','대표컷 선별',['#274a44','#fff3b0','#b8f0dd'],['흔들린 컷은 과감히 버려요.','첫 사진이 클릭을 좌우해요.']),
+    S('partner','lead','정바다','체험단·협찬 팀장',['#563a32','#b8f0dd','#b8f0dd'],['결 맞는 제안만 받아요.','수락은 대표 손으로, 전 초안까지만.']),
+    S('partner','member','구예림','제안 검토',['#452d3f','#c9b8ff','#fff3b0'],['광고는 광고라고 꼭 밝혀요.','방문형 체험단부터 챙겨둘게요.']),
+    S('finance','lead','오재찬','수익·정산 팀장',['#313b56','#fff3b0','#fff3b0'],['애드포스트 들어온 거부터 확인.','협찬비 입금 대기 건 표시해요.']),
+    S('finance','member','심우찬','정산 관리',['#4b3b2c','#b8f0dd','#c9b8ff'],['지연된 입금은 따로 체크해둬요.','작은 수익도 기록은 꼬박꼬박.']),
+    S('review','lead','강보나','성과 리뷰 팀장',['#9c5c72','#ff8fc0','#ff8fc0'],['어떤 검색어로 들어왔는지가 핵심.','터진 글의 공통점을 남겨요.']),
+    S('review','member','윤슬','유입 분석',['#6b4a2f','#c9b8ff','#fff3b0'],['반복할 패턴 1개, 그만둘 패턴 1개.','체류 긴 글을 다음 기획에 넘겨요.']),
+    S('ops','lead','안도하','미래 커리어실장',['#3b3b49','#b8f0dd','#b8f0dd'],['취업 정해지면 이 방을 싹 바꿀게요.','유아교육이든 사무직이든 준비 완료.']),
+    S('ops','member','천유화','준비 담당',['#573049','#fff3b0','#ff8fc0'],['아직은 자리 데우는 중이에요.','본업 생기면 글감도 늘어나요.']),
+    S('secretary','lead','김세이','비서실장',['#7a453c','#c9b8ff','#c9b8ff'],['대표가 결정할 것만 추립니다.','오늘 발행 예정 글부터 올려요.']),
+    S('secretary','member','홍보름','브리핑 정리',['#334a3a','#ffe6f2','#fff3b0'],['상태별로 묶어서 올릴게요.','막힌 건 먼저 보고해요.']),
+  ];
+  const CEO=S('ceo','ceo','쩡이','대표 · 달빛 아래 최종 결정',['#42283a','#ff8fc0','#fff3b0'],
+    ['밤에 떠오른 아이디어, 아침까지 살려두자.','내돈내산 신뢰가 이 블로그의 전부예요.','취업은 취업대로, 블로그는 블로그대로.']);
+
+  // assign desks per room
+  const byTeam={}; STAFF.forEach(s=>{(byTeam[s.team]=byTeam[s.team]||[]).push(s)});
+  TEAMS.forEach(t=>{
+    const members=byTeam[t.id]||[]; const n=members.length;
+    members.forEach((s,i)=>{
+      s.desk={ x:t.x + t.w*(i+1)/(n+1), y:t.y + t.h*0.56 };
+    });
+  });
+
+  // meeting cluster positions around table center
+  const TABLE={x:520,y:CORRIDOR_Y};
+  function meetingSlots(count){
+    const slots=[]; const cols=10, sx=30, sy=30;
+    let i=0, row=0;
+    while(slots.length<count){
+      for(let c=0;c<cols && slots.length<count;c++){
+        const x=TABLE.x+(c-(cols-1)/2)*sx;
+        const rr = row%2===0 ? -(Math.floor(row/2)+1) : (Math.floor(row/2)+1);
+        const y=TABLE.y + rr*sy;
+        if(Math.abs(y-TABLE.y)<16 && Math.abs(x-TABLE.x)<70){ continue; } // keep table clear
+        slots.push({x,y});
+      }
+      row++; if(row>8) break;
+    }
+    return slots;
+  }
+  // CEO report queue (leads line up in front of CEO office)
+  function ceoQueue(count){
+    const slots=[]; const startX=520-(count-1)*34/2;
+    for(let i=0;i<count;i++) slots.push({x:startX+i*34, y:170});
+    return slots;
+  }
+
+  // ---- actor state ----
+  function nameHash(n){ let h=0; for(let i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))>>>0; return h; }
+  function styleFor(s, isCeo){
+    const h=nameHash(s.name);
+    if(isCeo) return { masc:false, hair:2, skirt:true, blush:true, flower:true };
+    const masc = (h%2===0);
+    if(masc) return { masc:true, hair:0, skirt:false, blush:false, cowlick:(h%3===0) };
+    return { masc:false, hair:(h%4===0?2:1), skirt:(h%3!==0), blush:true, flower:(h%5===0) };
+  }
+  function mk(s){
+    return {s, x:s.desk?s.desk.x:ENTRANCE.x, y:s.desk?s.desk.y:ENTRANCE.y,
+      path:[], facing:1, bubble:null, bubbleT:0, wig:Math.random()*Math.PI*2, present:true, style:styleFor(s,false)};
+  }
+  const actors=STAFF.map(mk);
+  const ceoActor={s:CEO, x:CEO_DESK.x, y:CEO_DESK.y, path:[], facing:1, bubble:null, bubbleT:0, wig:0, present:true, style:styleFor(CEO,true)};
+  document.getElementById('staffCount').textContent=STAFF.length;
+
+  // routing: via corridor
+  function routeTo(a, tx, ty){
+    const wp=[];
+    if(Math.abs(a.y-CORRIDOR_Y)>8 || Math.abs(ty-CORRIDOR_Y)>8){
+      wp.push({x:a.x, y:CORRIDOR_Y});
+      wp.push({x:tx, y:CORRIDOR_Y});
+    }
+    wp.push({x:tx,y:ty});
+    a.path=wp; a.target={x:tx,y:ty};
+  }
+
+  // ---- clock / phases ----
+  let simMin=540;      // start 09:00 (populated)
+  let playing=true, speed=1;
+  const MIN_PER_SEC=11;
+  const DAY_START=360, DAY_END=1200;
+
+  const PHASES=[
+    {end:510,  key:'arrive',  label:'출근',      text:'출근하는 중',       act:'자리로 이동 중'},
+    {end:690,  key:'work',    label:'근무',      text:'근무 중',           act:'자리에서 근무 중'},
+    {end:780,  key:'meeting', label:'회의',      text:'회의 중',           act:'회의실에 모이는 중'},
+    {end:930,  key:'work2',   label:'근무',      text:'근무 중',           act:'자리에서 근무 중'},
+    {end:1020, key:'report',  label:'대표 보고', text:'대표 보고',         act:'팀장들이 대표실로'},
+    {end:1110, key:'work3',   label:'마무리',    text:'마무리 작업',       act:'마감 글 정리 중'},
+    {end:1200, key:'leave',   label:'퇴근·밤',   text:'퇴근하는 중',       act:'하루를 정리하고 퇴근'},
+  ];
+  function phaseAt(m){ for(const p of PHASES){ if(m<p.end) return p; } return PHASES[PHASES.length-1]; }
+  let curPhase=null;
+
+  const meetSlots=meetingSlots(STAFF.length);
+  const leads=STAFF.map((s,i)=>({s,i})).filter(o=>o.s.rank==='lead');
+  const queue=ceoQueue(leads.length);
+
+  function applyPhase(p){
+    if(p.key==='arrive'){
+      actors.forEach((a,i)=>{ a.present=true; routeTo(a, a.s.desk.x, a.s.desk.y); });
+    } else if(p.key==='work'||p.key==='work2'||p.key==='work3'){
+      actors.forEach(a=>{ a.present=true; routeTo(a, a.s.desk.x, a.s.desk.y); });
+    } else if(p.key==='meeting'){
+      actors.forEach((a,i)=>{ const sl=meetSlots[i]||TABLE; routeTo(a, sl.x, sl.y); });
+    } else if(p.key==='report'){
+      let q=0;
+      actors.forEach(a=>{
+        if(a.s.rank==='lead'){ const sl=queue[q++]||{x:520,y:170}; routeTo(a, sl.x, sl.y); }
+        else routeTo(a, a.s.desk.x, a.s.desk.y);
+      });
+    } else if(p.key==='leave'){
+      actors.forEach((a,i)=>{ routeTo(a, ENTRANCE.x, ENTRANCE.y); a._leaving=true; });
+    }
+  }
+
+  // ---- bubbles ----
+  let bubbleCooldown=0;
+  function maybeBubble(dt){
+    bubbleCooldown-=dt;
+    const active=actors.filter(a=>a.bubble).length + (ceoActor.bubble?1:0);
+    if(bubbleCooldown<=0 && active<4){
+      bubbleCooldown = 1.1 + Math.random()*1.6;
+      const pool = actors.filter(a=>a.present && a.path.length===0 && !a.bubble);
+      if(pool.length){
+        const a=pool[(Math.random()*pool.length)|0];
+        a.bubble=a.s.thoughts[(Math.random()*a.s.thoughts.length)|0];
+        a.bubbleT=2.6+Math.random()*1.8;
+      }
+    }
+    actors.forEach(a=>{ if(a.bubble){ a.bubbleT-=dt; if(a.bubbleT<=0) a.bubble=null; }});
+    // ceo occasional
+    if(!ceoActor.bubble && Math.random()<dt*0.12){ ceoActor.bubble=CEO.thoughts[(Math.random()*CEO.thoughts.length)|0]; ceoActor.bubbleT=3.2; }
+    if(ceoActor.bubble){ ceoActor.bubbleT-=dt; if(ceoActor.bubbleT<=0) ceoActor.bubble=null; }
+  }
+
+  // ---- movement ----
+  function step(a, dt){
+    if(a.path.length===0) return;
+    const SP = 78*dt*(1+ (speed-1)*0.0); // base; sim speed handled by dt scale
+    let remain=SP;
+    while(remain>0 && a.path.length){
+      const w=a.path[0];
+      const dx=w.x-a.x, dy=w.y-a.y, d=Math.hypot(dx,dy);
+      if(d<=remain){ a.x=w.x; a.y=w.y; a.path.shift(); remain-=d; }
+      else { a.x+=dx/d*remain; a.y+=dy/d*remain; if(Math.abs(dx)>0.4) a.facing=dx>0?1:-1; remain=0; }
+    }
+  }
+
+  // ---- drawing ----
+  const cv=document.getElementById('stage'), ctx=cv.getContext('2d');
+  let DPR=Math.min(2, window.devicePixelRatio||1);
+  function fit(){
+    const cssW=cv.clientWidth; const cssH=cssW*WORLD_H/WORLD_W;
+    cv.width=Math.round(cssW*DPR); cv.height=Math.round(cssH*DPR);
+    cv.style.height=cssH+'px';
+  }
+  // static stars
+  const stars=Array.from({length:70},()=>({x:Math.random()*WORLD_W,y:Math.random()*CORRIDOR_Y*0.9,r:Math.random()*1.4+0.3,t:Math.random()*6.28}));
+  const glowSprite=(function(){ const c=document.createElement('canvas'); c.width=c.height=80; const g=c.getContext('2d'); const rg=g.createRadialGradient(40,40,2,40,40,40); rg.addColorStop(0,'rgba(255,198,120,.60)'); rg.addColorStop(.5,'rgba(255,172,92,.22)'); rg.addColorStop(1,'rgba(255,172,92,0)'); g.fillStyle=rg; g.fillRect(0,0,80,80); return c; })();
+  function glow(x,y,s){ ctx.drawImage(glowSprite, x-s/2, y-s/2, s, s); }
+  // ---- time-of-day sky: bright by day, golden at dusk, moonlit at night ----
+  function hx(h){ h=h.replace('#',''); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]; }
+  function mix(a,b,t){ const A=hx(a),B=hx(b); return 'rgb('+Math.round(A[0]+(B[0]-A[0])*t)+','+Math.round(A[1]+(B[1]-A[1])*t)+','+Math.round(A[2]+(B[2]-A[2])*t)+')'; }
+  function shade(hex,d){ const a=hx(hex); const f=v=>Math.max(0,Math.min(255,v+d)); return 'rgb('+f(a[0])+','+f(a[1])+','+f(a[2])+')'; }
+  const SKY_KF=[
+    {m:360, skyT:'#6a74b0',skyB:'#f1b58c',flT:'#9fb0cf',flB:'#8090b2',warm:.10,star:.15,lamp:.5, sun:.35,moon:0},
+    {m:480, skyT:'#4f93dd',skyB:'#cfe6f6',flT:'#cfdbed',flB:'#afc0d8',warm:.05,star:0, lamp:.14,sun:1,  moon:0},
+    {m:720, skyT:'#3f86de',skyB:'#d9edfb',flT:'#d8e2f0',flB:'#b8c8dd',warm:.04,star:0, lamp:.12,sun:1,  moon:0},
+    {m:960, skyT:'#5a79c4',skyB:'#ffd79a',flT:'#cbc9db',flB:'#a9a9c6',warm:.14,star:0, lamp:.30,sun:.9, moon:0},
+    {m:1080,skyT:'#2f3f86',skyB:'#bd8f67',flT:'#2b3d6b',flB:'#20325c',warm:.18,star:.5,lamp:.7, sun:.15,moon:.7},
+    {m:1200,skyT:'#24398c',skyB:'#22376f',flT:'#223463',flB:'#1a2a53',warm:.16,star:1, lamp:1,  sun:0,  moon:1},
+  ];
+  function computeSky(min){
+    const k=SKY_KF; if(min<=k[0].m) return k[0]; if(min>=k[k.length-1].m) return k[k.length-1];
+    let i=0; while(i<k.length-1 && min>k[i+1].m) i++;
+    const a=k[i],b=k[i+1],t=(min-a.m)/(b.m-a.m);
+    return { skyT:mix(a.skyT,b.skyT,t),skyB:mix(a.skyB,b.skyB,t),flT:mix(a.flT,b.flT,t),flB:mix(a.flB,b.flB,t),
+      warm:a.warm+(b.warm-a.warm)*t, star:a.star+(b.star-a.star)*t, lamp:a.lamp+(b.lamp-a.lamp)*t,
+      sun:a.sun+(b.sun-a.sun)*t, moon:a.moon+(b.moon-a.moon)*t };
+  }
+
+  function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+  function drawChar(c, x, y, s, st){
+    st=st||{hair:0,skirt:false,blush:false,flower:false};
+    // lower body
+    if(st.skirt){
+      c.fillStyle=shade(s.shirt,-16);
+      c.beginPath(); c.moveTo(x-4,y-1); c.lineTo(x+4,y-1); c.lineTo(x+7.5,y+7); c.lineTo(x-7.5,y+7); c.closePath(); c.fill();
+      c.fillStyle='#f0cdb0'; c.fillRect(x-3.6,y+6,3,4); c.fillRect(x+0.6,y+6,3,4);
+    } else {
+      c.fillStyle='#2b2742'; c.fillRect(x-3.8,y+3,3,7); c.fillRect(x+0.8,y+3,3,7);
+    }
+    // shoes
+    c.fillStyle='#1b1830'; c.fillRect(x-4.3,y+9.4,3.4,2); c.fillRect(x+0.9,y+9.4,3.4,2);
+    // arms
+    c.fillStyle=shade(s.shirt,-12);
+    rr(c,x-7.8,y-4,2.5,7.5,1.2); c.fill(); rr(c,x+5.3,y-4,2.5,7.5,1.2); c.fill();
+    // body
+    c.fillStyle=s.shirt; rr(c,x-6,y-5,12,11,3.6); c.fill();
+    c.strokeStyle='rgba(28,22,50,.30)'; c.lineWidth=0.8; rr(c,x-6,y-5,12,11,3.6); c.stroke();
+    // collar accent + placket
+    c.fillStyle=s.accent; rr(c,x-6,y-5,12,3,2.2); c.fill();
+    c.fillStyle=shade(s.accent,-24); c.fillRect(x-0.8,y-5,1.6,4.5);
+    // long hair behind
+    if(st.hair===2){ c.fillStyle=shade(s.hair,-6); rr(c,x-6.6,y-11,3.1,11.5,1.5); c.fill(); rr(c,x+3.5,y-11,3.1,11.5,1.5); c.fill(); }
+    // head
+    c.fillStyle='#ffe0c4'; c.beginPath(); c.arc(x,y-9,5.6,0,6.28); c.fill();
+    c.strokeStyle='rgba(28,22,50,.20)'; c.lineWidth=0.7; c.beginPath(); c.arc(x,y-9,5.6,0,6.28); c.stroke();
+    // hair top
+    c.fillStyle=s.hair;
+    c.beginPath(); c.arc(x,y-10.4,6.0,Math.PI*1.0,Math.PI*2.0); c.fill();
+    c.fillRect(x-6.0,y-11.6,12.0,3.2);
+    if(st.hair>=1){
+      c.beginPath(); c.moveTo(x-6.0,y-11); c.lineTo(x-6.0,y-5.4); c.lineTo(x-3.3,y-8.2); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(x+6.0,y-11); c.lineTo(x+6.0,y-5.4); c.lineTo(x+3.3,y-8.2); c.closePath(); c.fill();
+    }
+    if(st.cowlick){ c.fillStyle=s.hair; c.beginPath(); c.moveTo(x+1.5,y-14.2); c.lineTo(x+4.2,y-16.6); c.lineTo(x+4.4,y-13.2); c.closePath(); c.fill(); }
+    // eyes
+    c.fillStyle='#3b2f3b';
+    c.beginPath(); c.arc(x-2.0,y-8.7,0.95,0,6.28); c.fill();
+    c.beginPath(); c.arc(x+2.0,y-8.7,0.95,0,6.28); c.fill();
+    // brows (masc reads more masculine)
+    if(st.masc){ c.fillStyle=shade(s.hair,-6); c.fillRect(x-3.1,y-10.3,2.1,0.95); c.fillRect(x+1.0,y-10.3,2.1,0.95); }
+    // blush
+    if(st.blush){ c.fillStyle='rgba(255,150,175,.55)'; c.beginPath(); c.arc(x-3.5,y-7.1,1.0,0,6.28); c.fill(); c.beginPath(); c.arc(x+3.5,y-7.1,1.0,0,6.28); c.fill(); }
+    // flower (ceo)
+    if(st.flower){ c.fillStyle=s.accent; c.beginPath(); c.arc(x+4.6,y-11.8,1.7,0,6.28); c.fill(); c.fillStyle='#fff6d8'; c.beginPath(); c.arc(x+4.6,y-11.8,0.7,0,6.28); c.fill(); }
+  }
+  function drawPerson(a, t){
+    const sel = selected===a;
+    const bob = a.path.length? Math.sin(t*9 + a.wig)*1.4 : Math.sin(t*2+a.wig)*0.5;
+    const x=a.x, y=a.y+bob;
+    ctx.fillStyle='rgba(0,0,0,.24)'; ctx.beginPath(); ctx.ellipse(a.x,a.y+11,8,3.0,0,0,6.28); ctx.fill();
+    if(sel){ ctx.strokeStyle='rgba(255,224,138,.95)'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(a.x,a.y+11,12.5,5,0,0,6.28); ctx.stroke(); }
+    drawChar(ctx, x, y, a.s, a.style);
+    if(a.bubble){ drawBubble(x, y-21, a.bubble); }
+  }
+  function drawBubble(x,y,text){
+    ctx.font='11px Inter, sans-serif';
+    const w=Math.min(168, ctx.measureText(text).width+16);
+    const h=20, bx=Math.max(6,Math.min(WORLD_W-w-6, x-w/2)), by=y-h;
+    ctx.fillStyle='rgba(245,243,255,.96)';
+    roundRect(bx,by,w,h,8); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x-4,by+h-1); ctx.lineTo(x+4,by+h-1); ctx.lineTo(x,by+h+5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#2a2250'; ctx.textAlign='left'; ctx.textBaseline='middle';
+    let tt=text; if(ctx.measureText(tt).width>w-14){ while(ctx.measureText(tt+'…').width>w-14 && tt.length>1) tt=tt.slice(0,-1); tt+='…'; }
+    ctx.fillText(tt, bx+8, by+h/2+0.5);
+  }
+
+  function drawRoom(t){
+    // rug
+    ctx.save();
+    const g=ctx.createLinearGradient(t.x,t.y,t.x,t.y+t.h);
+    g.addColorStop(0,'rgba(255,243,218,.11)'); g.addColorStop(1,'rgba(255,243,218,.03)');
+    ctx.fillStyle=g; roundRect(t.x,t.y,t.w,t.h,14); ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.lineWidth=1; roundRect(t.x,t.y,t.w,t.h,14); ctx.stroke();
+    // tint strip
+    ctx.fillStyle=t.tint+'cc'; roundRect(t.x,t.y,t.w,4,2); ctx.fill();
+    // desks
+    const members=byTeam[t.id]||[];
+    ctx.fillStyle='rgba(20,15,40,.55)';
+    members.forEach(s=>{ roundRect(s.desk.x-11, s.desk.y+6, 22, 8, 3); ctx.fill();
+      ctx.fillStyle='rgba(255,203,120,.7)'; ctx.fillRect(s.desk.x-7, s.desk.y+2, 14, 3); ctx.fillStyle='rgba(20,15,40,.55)';
+    });
+    // label
+    ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+    ctx.font='12px "Space Grotesk", sans-serif'; ctx.fillStyle='rgba(255,247,230,.95)';
+    ctx.fillText(t.icon+' '+t.name, t.x+9, t.y+t.h-9);
+    // pending tag
+    if(t.id==='reels'||t.id==='partner'||t.id==='ops'){
+      ctx.font='9px Inter, sans-serif'; ctx.fillStyle='rgba(251,243,196,.7)';
+      ctx.fillText('준비 중', t.x+t.w-42, t.y+16);
+    }
+    ctx.restore();
+  }
+
+  function draw(t){
+    const W=cv.width, H=cv.height; ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H);
+    const sc=W/WORLD_W; ctx.setTransform(sc,0,0,sc,0,0);
+    // sky gradient top
+    const env=computeSky(simMin);
+    const sky=ctx.createLinearGradient(0,0,0,CORRIDOR_Y+60);
+    sky.addColorStop(0,env.skyT); sky.addColorStop(1,env.skyB);
+    ctx.fillStyle=sky; ctx.fillRect(0,0,WORLD_W,WORLD_H);
+    // warm horizon glow near the shelves (stronger at dusk/night)
+    const hz=ctx.createRadialGradient(WORLD_W/2,CORRIDOR_Y+30,20,WORLD_W/2,CORRIDOR_Y+30,580);
+    hz.addColorStop(0,'rgba(255,188,112,'+env.warm+')'); hz.addColorStop(1,'rgba(255,188,112,0)');
+    ctx.fillStyle=hz; ctx.fillRect(0,0,WORLD_W,WORLD_H);
+    // floor
+    const fl=ctx.createLinearGradient(0,CORRIDOR_Y-60,0,WORLD_H);
+    fl.addColorStop(0,env.flT); fl.addColorStop(1,env.flB);
+    ctx.fillStyle=fl; ctx.fillRect(0,CORRIDOR_Y-60,WORLD_W,WORLD_H);
+    // stars
+    stars.forEach(s=>{ const tw=reduce?0.7:(0.5+0.5*Math.sin(t*1.6+s.t)); ctx.globalAlpha=(0.25+tw*0.6)*env.star; ctx.fillStyle='#fdf7d0'; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,6.28); ctx.fill(); });
+    ctx.globalAlpha=1;
+    // sun by day → moon by night (crossfade with the clock)
+    if(env.sun>0.01){
+      const p=Math.max(0,Math.min(1,(simMin-420)/540));
+      const sx=150+p*740, sy=160-Math.sin(p*Math.PI)*96;
+      ctx.save(); ctx.globalAlpha=env.sun;
+      const sg=ctx.createRadialGradient(sx,sy,6,sx,sy,130);
+      sg.addColorStop(0,'rgba(255,243,200,.55)'); sg.addColorStop(1,'rgba(255,243,200,0)');
+      ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(sx,sy,130,0,6.28); ctx.fill();
+      ctx.shadowColor='rgba(255,238,175,.85)'; ctx.shadowBlur=26;
+      ctx.fillStyle='#fff4c4'; ctx.beginPath(); ctx.arc(sx,sy,30,0,6.28); ctx.fill();
+      ctx.restore();
+    }
+    if(env.moon>0.01){
+      ctx.save(); ctx.globalAlpha=env.moon;
+      const mx=905,my=94,mr=44;
+      const mg=ctx.createRadialGradient(mx,my,4,mx,my,mr*2.6);
+      mg.addColorStop(0,'rgba(255,224,138,.5)'); mg.addColorStop(1,'rgba(255,224,138,0)');
+      ctx.fillStyle=mg; ctx.beginPath(); ctx.arc(mx,my,mr*2.6,0,6.28); ctx.fill();
+      ctx.shadowColor='rgba(255,214,120,.7)'; ctx.shadowBlur=28;
+      ctx.fillStyle='#ffe08a'; ctx.beginPath(); ctx.arc(mx,my,mr,0,6.28); ctx.fill();
+      ctx.shadowBlur=0; ctx.fillStyle=env.skyT; ctx.beginPath(); ctx.arc(mx+16,my-10,mr-4,0,6.28); ctx.fill();
+      ctx.restore();
+    }
+    // corridor warm runner
+    ctx.strokeStyle='rgba(255,200,130,.10)'; ctx.lineWidth=46; ctx.beginPath(); ctx.moveTo(0,CORRIDOR_Y); ctx.lineTo(WORLD_W,CORRIDOR_Y); ctx.stroke();
+
+    // CEO office
+    ctx.save();
+    const cg=ctx.createLinearGradient(CEO_ROOM.x,CEO_ROOM.y,CEO_ROOM.x,CEO_ROOM.y+CEO_ROOM.h);
+    cg.addColorStop(0,'rgba(251,243,196,.14)'); cg.addColorStop(1,'rgba(201,184,255,.06)');
+    ctx.fillStyle=cg; roundRect(CEO_ROOM.x,CEO_ROOM.y,CEO_ROOM.w,CEO_ROOM.h,14); ctx.fill();
+    ctx.strokeStyle='rgba(251,243,196,.3)'; ctx.lineWidth=1; roundRect(CEO_ROOM.x,CEO_ROOM.y,CEO_ROOM.w,CEO_ROOM.h,14); ctx.stroke();
+    ctx.fillStyle='rgba(20,15,40,.5)'; roundRect(CEO_DESK.x-30,CEO_DESK.y+8,60,10,4); ctx.fill();
+    ctx.textAlign='center'; ctx.font='12px "Space Grotesk",sans-serif'; ctx.fillStyle='rgba(251,243,196,.95)';
+    ctx.fillText('👑 대표실', CEO_ROOM.x+CEO_ROOM.w/2, CEO_ROOM.y+18);
+    ctx.textAlign='left'; ctx.restore();
+
+    // rooms
+    TEAMS.forEach(drawRoom);
+
+    // warm lamp pools — cozy reading light, not overtime gloom
+    ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=Math.max(.12,env.lamp);
+    TEAMS.forEach(t=>(byTeam[t.id]||[]).forEach(s=>glow(s.desk.x, s.desk.y+1, 46)));
+    glow(CEO_DESK.x, CEO_DESK.y+2, 74);
+    glow(ENTRANCE.x, CORRIDOR_Y, 66);
+    ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+
+    // meeting table (only visible-ish during meeting, but always draw subtle)
+    ctx.fillStyle='rgba(201,184,255,.14)'; roundRect(TABLE.x-54,TABLE.y-14,108,28,10); ctx.fill();
+    ctx.strokeStyle='rgba(201,184,255,.22)'; roundRect(TABLE.x-54,TABLE.y-14,108,28,10); ctx.stroke();
+    ctx.textAlign='center'; ctx.font='10px Inter,sans-serif'; ctx.fillStyle='rgba(239,234,255,.5)'; ctx.fillText('회의 테이블', TABLE.x, TABLE.y+4); ctx.textAlign='left';
+
+    // entrance
+    ctx.fillStyle='rgba(184,240,221,.14)'; roundRect(ENTRANCE.x-26,CORRIDOR_Y-24,20,48,6); ctx.fill();
+    ctx.save(); ctx.textAlign='center'; ctx.font='9px Inter,sans-serif'; ctx.fillStyle='rgba(184,240,221,.6)';
+    ctx.translate(ENTRANCE.x-16,CORRIDOR_Y); ctx.rotate(-Math.PI/2); ctx.fillText('출입구', 0,3); ctx.restore();
+
+    // actors sorted by y for depth
+    const drawList=actors.filter(a=>a.present).slice().sort((p,q)=>p.y-q.y);
+    drawList.forEach(a=>drawPerson(a,t));
+    drawPerson(ceoActor,t);
+  }
+
+  // ---- loop ----
+  let last=performance.now();
+  function frame(now){
+    let dt=(now-last)/1000; last=now; if(dt>0.1) dt=0.1;
+    if(playing){
+      const simDt = dt*MIN_PER_SEC*speed;
+      simMin += simDt;
+      if(simMin>=DAY_END){ simMin=DAY_START; actors.forEach(a=>{ a.present=true; a.x=ENTRANCE.x+(Math.random()*20-10); a.y=ENTRANCE.y+(Math.random()*16-8); a.path=[]; a._leaving=false; }); curPhase=null; }
+      const p=phaseAt(simMin);
+      if(p!==curPhase){ curPhase=p; applyPhase(p); updatePhaseUI(p); }
+      // movement uses real dt scaled a bit by sim speed for liveliness
+      const moveScale=Math.min(3, speed);
+      actors.forEach(a=>step(a, dt*moveScale));
+      // handle leaving -> hide when reach entrance
+      actors.forEach(a=>{ if(a._leaving && a.path.length===0){ a.present=false; } });
+      maybeBubble(dt);
+      updateClock();
+    }
+    draw(now/1000);
+    requestAnimationFrame(frame);
+  }
+
+  function updateClock(){
+    const h=Math.floor(simMin/60), m=Math.floor(simMin%60);
+    const ic = (simMin>=1050||simMin<420)?'🌙':(simMin>=960?'🌇':'☀️');
+    document.getElementById('clock').textContent=ic+' '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+  }
+  function updatePhaseUI(p){
+    document.getElementById('phaseText').textContent=p.text;
+    document.getElementById('daylabel').textContent=p.label;
+    document.getElementById('activity').textContent=p.act;
+    const dot=document.getElementById('phaseDot');
+    const col = p.key==='meeting'?'#c9b8ff': p.key==='report'?'#fbf3c4': p.key.startsWith('work')?'#b8f0dd': p.key==='leave'?'#ff9db0':'#8fb7ff';
+    dot.style.background=col; dot.style.boxShadow='0 0 10px '+col;
+  }
+
+  // ---- interaction ----
+  let selected=null;
+  function pick(mx,my){
+    const r=cv.getBoundingClientRect(); const sc=WORLD_W/r.width;
+    const wx=(mx-r.left)*sc, wy=(my-r.top)*sc;
+    let best=null,bd=22;
+    const all=actors.filter(a=>a.present).concat([ceoActor]);
+    all.forEach(a=>{ const d=Math.hypot(a.x-wx,a.y-wy-6); if(d<bd){bd=d;best=a;} });
+    return best;
+  }
+  cv.addEventListener('click',e=>{
+    const a=pick(e.clientX,e.clientY);
+    if(a){ selected=a; showProfile(a); } else { selected=null; hideProfile(); }
+  });
+  const prof=document.getElementById('profile');
+  const avC=document.getElementById('avatarCanvas'), avCtx=avC.getContext('2d');
+  function showProfile(a){
+    const s=a.s;
+    document.getElementById('pName').textContent=s.name;
+    const tag=document.getElementById('pTag');
+    tag.textContent = s.rank==='ceo'?'대표': s.rank==='lead'?'팀장':'팀원';
+    tag.className='p-tag'+((s.rank==='lead'||s.rank==='ceo')?' lead':'');
+    const tm = s.team==='ceo'? '대표실' : (teamById[s.team]? teamById[s.team].icon+' '+teamById[s.team].name : '');
+    document.getElementById('pRole').textContent=(tm?tm+' · ':'')+s.role;
+    document.getElementById('pThink').textContent='“'+s.thoughts[(Math.random()*s.thoughts.length)|0]+'”';
+    // avatar
+    avCtx.setTransform(1,0,0,1,0,0); avCtx.clearRect(0,0,124,124);
+    avCtx.save(); avCtx.translate(62,80); avCtx.scale(4.2,4.2);
+    drawChar(avCtx, 0, 0, s, a.style||styleFor(s, s.rank==='ceo'));
+    avCtx.restore();
+    prof.classList.add('show');
+  }
+  function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  function hideProfile(){ prof.classList.remove('show'); }
+  document.getElementById('pClose').addEventListener('click',()=>{ selected=null; hideProfile(); });
+
+  // controls
+  const playBtn=document.getElementById('playBtn');
+  playBtn.addEventListener('click',()=>{ playing=!playing; playBtn.textContent=playing?'⏸ 일시정지':'▶ 재생'; });
+  document.querySelectorAll('.speeds button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.speeds button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); speed=+b.dataset.sp;
+  }));
+  document.getElementById('skipBtn').addEventListener('click',()=>{
+    const p=phaseAt(simMin); simMin = Math.min(DAY_END-1, p.end+0.5);
+  });
+
+  // ---- real AI pipeline: the office actually asks Claude and produces a briefing ----
+  const STEP_DEFS=[['research','🔎 트렌드 조사'],['strategy1','💡 콘텐츠 기획'],['strategy2','✍️ 원고 작성'],['secretary','📋 비서실 보고']];
+  function setSteps(){ const el=document.getElementById('steps'); el.innerHTML=''; STEP_DEFS.forEach(([k,label])=>{ const d=document.createElement('span'); d.className='st'; d.id='st-'+k; d.dataset.label=label; d.textContent='○ '+label; el.appendChild(d); }); }
+  function setStep(k,state){ const d=document.getElementById('st-'+k); if(!d) return; const mark=state==='working'?'◐':state==='done'?'✓':'○'; d.textContent=mark+' '+d.dataset.label; d.className='st'+(state?(' '+state):''); }
+  function esc(t){ return (t==null?'':String(t)); }
+  function card(title){ const c=document.createElement('div'); c.className='rcard'; const h=document.createElement('h3'); h.textContent=title; c.appendChild(h); document.getElementById('repBody').appendChild(c); return c; }
+  function notice(msg){ const n=document.createElement('div'); n.className='notice'; n.textContent=msg; document.getElementById('repBody').appendChild(n); }
+  function nudge(phase){ const map={meeting:720, report:960}; if(map[phase]!=null) simMin=map[phase]; }
+
+  const P1=n=>`너는 한국 네이버 블로그 트렌드 조사 담당자야. 블로그 주제: "${n}". 지금 사람들이 네이버에 실제로 검색할 법한, 이 주제에 맞는 '블로그 글감 키워드' 6개를 제안해. 각 키워드는 '지역+특징+대상/상호' 조합처럼 구체적으로. 반드시 JSON만 출력: {"keywords":[{"keyword":"...","why":"지금 좋은 이유 한 줄"}]}`;
+  const P2=(n,k)=>`너는 콘텐츠 기획 담당자야. 블로그 주제: "${n}". 아래 후보 키워드 중 오늘 쓸 글 1개를 골라 기획해. 후보: ${JSON.stringify((k.keywords||[]).map(x=>x.keyword))}. 반드시 JSON만: {"pick":"고른 키워드","angle":"글의 각도 한 줄","sections":["소제목1","소제목2","소제목3","소제목4"]}`;
+  const P3=(n,p)=>`너는 네이버 블로그 SEO 원고 담당자야. 주제: "${n}". 오늘 글: "${p.pick}", 각도: "${p.angle}". 네이버 SEO 규칙(제목과 첫 문장에 '지역+특징+상호명/키워드'를 자연스럽게 배치)에 맞춰. 말투는 친근한 반말체(~했어요ㅎㅎ). 반드시 JSON만: {"titles":["제목후보1","제목후보2"],"intro":"도입부 2~3문장, 첫 문장에 핵심 검색어 포함"}`;
+  const P4=(n,p,d)=>`너는 비서실장이야. 아래 오늘 업무를 대표(쩡이)에게 '한 줄 보고'하고, 대표가 오늘 결정할 것 1가지만 제시해. 주제:"${n}" / 오늘글:"${p.pick}" / 제목후보:${JSON.stringify(d.titles||[])}. 반드시 JSON만: {"report":"한 줄 보고","decision":"대표가 결정할 것 1가지"}`;
+  function clientPrompt(step,niche,ctx){ return step==='research'?P1(niche): step==='strategy1'?P2(niche,ctx.kw): step==='strategy2'?P3(niche,ctx.plan): P4(niche,ctx.plan,ctx.draft); }
+  // claude.ai 아티팩트 → sample 기능 사용 / Vercel 배포본 → /api/run(서버리스+Anthropic API) 사용
+  async function aiStep(step, niche, ctx){
+    const sample = (window.claude && window.claude.use) ? await window.claude.use('sample') : null;
+    if(sample){ return await sample.json(clientPrompt(step,niche,ctx), {modelTier:'default', cache:false}); }
+    const r = await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({step,niche},ctx))});
+    if(!r.ok){ let m=''; try{ m=(await r.json()).error; }catch(_){} throw new Error(m||('서버 오류 '+r.status)); }
+    const j=await r.json(); return j.data;
+  }
+
+  let running=false;
+  async function runDay(){
+    if(running) return; running=true;
+    const btn=document.getElementById('runAI'); btn.disabled=true; btn.textContent='업무 진행 중…';
+    const niche=(document.getElementById('niche').value||'').trim()||'블로그';
+    const rep=document.getElementById('report'); rep.hidden=false;
+    document.getElementById('repDate').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})+' · 주제: '+niche;
+    document.getElementById('repBody').innerHTML=''; setSteps();
+    playing=true;
+    try{
+      setStep('research','working'); nudge('meeting');
+      const kw=await aiStep('research',niche,{});
+      renderKeywords(kw); setStep('research','done');
+      setStep('strategy1','working');
+      const plan=await aiStep('strategy1',niche,{kw});
+      renderPlan(plan); setStep('strategy1','done');
+      setStep('strategy2','working');
+      const draft=await aiStep('strategy2',niche,{plan});
+      renderDraft(draft); setStep('strategy2','done');
+      setStep('secretary','working'); nudge('report');
+      const brief=await aiStep('secretary',niche,{plan,draft});
+      renderBrief(brief); setStep('secretary','done');
+    }catch(e){ notice('업무 중 문제가 생겼어요: '+((e&&(e.message||e.code))||'알 수 없는 오류')+'. (claude.ai 아티팩트 또는 Vercel 배포본에서 작동해요.)'); }
+    finish(btn);
+  }
+  function finish(btn){ running=false; btn.disabled=false; btn.textContent='🌙 다시 돌리기'; }
+  function renderKeywords(kw){ const c=card('🔎 트렌드 조사 — 오늘의 키워드 후보'); const ul=document.createElement('ul'); (kw.keywords||[]).forEach(o=>{ const li=document.createElement('li'); const b=document.createElement('span'); b.className='kw'; b.textContent=esc(o.keyword); const m=document.createElement('span'); m.className='muted'; m.textContent=o.why?(' — '+esc(o.why)):''; li.appendChild(b); li.appendChild(m); ul.appendChild(li); }); c.appendChild(ul); }
+  function renderPlan(p){ const c=card('💡 콘텐츠 기획 — 오늘 쓸 글'); const pk=document.createElement('div'); pk.className='titlepick'; pk.textContent='▶ '+esc(p.pick); const an=document.createElement('div'); an.className='muted'; an.textContent=esc(p.angle); const ul=document.createElement('ul'); (p.sections||[]).forEach(s=>{ const li=document.createElement('li'); li.textContent=esc(s); ul.appendChild(li); }); c.appendChild(pk); c.appendChild(an); c.appendChild(ul); }
+  function renderDraft(d){ const c=card('✍️ 원고 작성 — SEO 제목 & 도입부'); (d.titles||[]).forEach(t=>{ const tt=document.createElement('div'); tt.className='titlepick'; tt.textContent='· '+esc(t); c.appendChild(tt); }); const intro=document.createElement('div'); intro.className='intro'; intro.textContent=esc(d.intro); c.appendChild(intro); const cp=document.createElement('button'); cp.className='copybtn'; cp.textContent='제목·도입부 복사'; cp.addEventListener('click',()=>copyText(((d.titles||[])[0]||'')+'\n\n'+(d.intro||''), cp)); c.appendChild(cp); }
+  function renderBrief(b){ const c=card('📋 비서실 보고 — 대표님께'); const r=document.createElement('div'); r.style.fontSize='14px'; r.style.marginBottom='6px'; r.textContent='“'+esc(b.report)+'”'; const d=document.createElement('div'); d.className='muted'; d.textContent='오늘 결정할 것 → '+esc(b.decision); c.appendChild(r); c.appendChild(d); }
+  function copyText(txt,btn){ const ok=()=>{ btn.textContent='복사됐어요 ✓'; setTimeout(()=>btn.textContent='제목·도입부 복사',1500); }; try{ navigator.clipboard.writeText(txt).then(ok,()=>fallbackCopy(txt,ok)); }catch(e){ fallbackCopy(txt,ok); } }
+  function fallbackCopy(txt,ok){ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); ok(); }catch(_){} document.body.removeChild(ta); }
+  document.getElementById('runAI').addEventListener('click', runDay);
+
+  // init
+  function boot(){ fit(); curPhase=phaseAt(simMin); applyPhase(curPhase); actors.forEach(a=>{a.path=[];}); updatePhaseUI(curPhase); updateClock(); }
+  window.addEventListener('resize',fit);
+  boot();
+  requestAnimationFrame(frame);
+})();
+</script>
