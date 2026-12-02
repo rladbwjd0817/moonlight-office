@@ -296,7 +296,7 @@
   }
 
   var SHEET_W=900, PAD=58;
-  function metrics(){ return {pad:PAD, chip:82, chipH:96, gap:16, rowGap:18, nameSize:32}; }
+  function metrics(){ return {pad:PAD, chip:62, chipH:74, gap:13, rowGap:15, nameSize:26}; }
 
   function headerHeight(){
     var h=44;
@@ -332,9 +332,9 @@
     if(deg===8){ ctx.beginPath(); ctx.arc(x+M.chip/2, y+M.chipH/2-M.nameSize*0.52, 3.6, 0, 7); ctx.fillStyle=c.fg; ctx.fill(); }
     // 숫자 뱃지
     if(state.showNum){
-      var bx=x+M.chip-17, by=y+17, r=13.5;
+      var bx=x+M.chip-13, by=y+13, r=10.5;
       ctx.beginPath(); ctx.arc(bx,by,r,0,7); ctx.fillStyle='rgba(255,255,255,.92)'; ctx.fill();
-      ctx.fillStyle=c.bg; ctx.font='400 16px Jua, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillStyle=c.bg; ctx.font='400 12px Jua, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
       ctx.fillText(String(deg), bx, by+1);
     }
   }
