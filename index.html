@@ -145,7 +145,7 @@
     <div class="logo">🌙</div>
     <div class="brand">
       <h1>MOONLIGHT</h1>
-      <p>쩡이의 <span class="accent">AI 오피스</span> · 달빛 아래 콘텐츠 본부</p>
+      <p>쩡이의 <span class="accent">에듀테크 스튜디오</span> · 달빛 아래 유아교육 아이디어</p>
     </div>
     <div class="spacer"></div>
     <div class="clock"><span id="clock">09:00</span><small id="daylabel">업무 중</small></div>
@@ -163,15 +163,15 @@
   </div>
 
   <div class="workbar">
-    <input id="niche" value="울산 로컬 맛집·카페 + 여행 리뷰 (내돈내산)" aria-label="블로그 주제" />
-    <button class="ctrl primary" id="runAI">🌙 오늘 업무 시작 (AI)</button>
+    <input id="niche" value="유아 음악 활동 — 아이들이 계이름을 색으로 쉽게 읽게 하고 싶어요" aria-label="현장 주제 또는 불편" />
+    <button class="ctrl primary" id="runAI">🌙 오늘 회의 시작 (AI)</button>
   </div>
   <div class="report" id="report" hidden>
-    <h2>🌙 오늘의 Moonlight 브리핑</h2>
+    <h2>🌙 오늘의 Moonlight 기획 회의</h2>
     <p class="date" id="repDate"></p>
     <div class="steps" id="steps"></div>
     <div id="repBody"></div>
-    <button class="ctrl primary" id="runExec" hidden style="margin-top:12px">✅ 이 안건으로 전체 원고 실행</button>
+    <button class="ctrl primary" id="runExec" hidden style="margin-top:12px">✅ 이 아이디어로 제작 명세서 만들기</button>
   </div>
 
   <div class="profile" id="profile">
@@ -185,8 +185,8 @@
   </div>
 
   <footer class="cred">
-    🌙 <b>MOONLIGHT</b> — 쩡이가 기획·디자인한 1인 콘텐츠 AI 오피스<br>
-    영감을 준 원작 픽셀 오피스: 갓생맘 🎀 <a href="https://www.instagram.com/godseng.mom/" target="_blank" rel="noreferrer">@godseng.mom</a>
+    🌙 <b>MOONLIGHT</b> — 쩡이가 기획·디자인한 1인 유아교육 에듀테크 스튜디오<br>
+    🎵 첫 출시작: <a href="https://claude.ai/artifact/A15eyyAQLDs3riiuVNX5A1" target="_blank" rel="noreferrer">색깔악보 만들기</a> · 영감을 준 원작 픽셀 오피스: 갓생맘 🎀 <a href="https://www.instagram.com/godseng.mom/" target="_blank" rel="noreferrer">@godseng.mom</a>
   </footer>
 </div>
 
@@ -200,16 +200,16 @@
 
   // ---- Teams (12) : id, label, icon, accent tint ----
   const TEAMS=[
-    {id:'research',  name:'트렌드 조사팀', icon:'🔎', tint:'#8fb7ff'},
-    {id:'brand',     name:'브랜드 톤 분석팀', icon:'🌙', tint:'#c9b8ff'},
-    {id:'strategy1', name:'콘텐츠 기획팀', icon:'💡', tint:'#fbe08a'},
-    {id:'qa',        name:'신뢰 검수팀', icon:'🛡️', tint:'#9ff0cf'},
-    {id:'strategy2', name:'원고 작성팀', icon:'✍️', tint:'#ffb0d4'},
-    {id:'reels',     name:'숏폼 제작팀', icon:'🎬', tint:'#ff9db0'},
-    {id:'carousel',  name:'사진·썸네일팀', icon:'🖼️', tint:'#b6a8ff'},
-    {id:'partner',   name:'체험단·협찬팀', icon:'💌', tint:'#9ff0cf'},
-    {id:'finance',   name:'수익·정산팀', icon:'🧾', tint:'#fbe08a'},
-    {id:'review',    name:'성과 리뷰팀', icon:'📈', tint:'#ff9db0'},
+    {id:'research',  name:'현장 리서치실', icon:'🔎', tint:'#8fb7ff'},
+    {id:'brand',     name:'교육가치 연구실', icon:'🌱', tint:'#9ff0cf'},
+    {id:'strategy1', name:'아이디어 기획실', icon:'💡', tint:'#fbe08a'},
+    {id:'qa',        name:'안전·검수실', icon:'🛡️', tint:'#9ff0cf'},
+    {id:'strategy2', name:'기능 설계실', icon:'✏️', tint:'#ffb0d4'},
+    {id:'reels',     name:'교구 제작실', icon:'🎨', tint:'#ff9db0'},
+    {id:'carousel',  name:'그래픽·일러스트실', icon:'🖼️', tint:'#b6a8ff'},
+    {id:'partner',   name:'현장 테스트실', icon:'🧪', tint:'#9ff0cf'},
+    {id:'finance',   name:'자료·배포실', icon:'📦', tint:'#fbe08a'},
+    {id:'review',    name:'피드백 분석실', icon:'📈', tint:'#ff9db0'},
     {id:'ops',       name:'미래 커리어실', icon:'🎓', tint:'#8fb7ff'},
     {id:'secretary', name:'비서실', icon:'📋', tint:'#c9b8ff'},
   ];
@@ -234,39 +234,39 @@
   const SKIN='#ffdcc4';
   const S=(team,rank,name,role,c,th)=>({team,rank,name,role,hair:c[0],shirt:c[1],accent:c[2],thoughts:th});
   const STAFF=[
-    S('research','lead','서지안','트렌드 조사 팀장',['#6b3d34','#fff3b0','#ff8fc0'],['이번 주 울산에서 뭘 많이 검색했지?','발표일 지난 키워드는 후보에서 빼자.']),
-    S('research','member','한도윤','검색어 리서처',['#2f2a3d','#c9b8ff','#b8f0dd'],['경쟁 글 많으면 우회 키워드로.','‘울산 신상카페’ 수요가 오르는 중.']),
-    S('research','member','유하람','지역 동향 조사',['#8a4a3c','#b8f0dd','#ff8fc0'],['새로 생긴 가게부터 리스트업.','여행 시즌 검색어도 미리 챙겨둬요.']),
-    S('brand','lead','유채린','브랜드 톤 팀장',['#372b4a','#c9b8ff','#c9b8ff'],['광고 티 나면 쩡이 톤이 아니에요.','‘~했어요ㅎㅎ’ 느낌을 지켜야 해요.']),
-    S('brand','member','문하진','정체성 점검',['#5a3450','#fff3b0','#ff8fc0'],['내돈내산이 흐려지면 다시 잡아요.','솔직 후기 톤에서 벗어났는지 봐요.']),
-    S('brand','member','서아린','채널 색깔 분석',['#3c3a4f','#ffe6f2','#c9b8ff'],['우리 블로그다운 사진 톤인지 봐요.','이웃이 기대하는 결을 지켜요.']),
-    S('strategy1','lead','정다운','콘텐츠 기획 팀장',['#c26e4b','#ff8fc0','#fff3b0'],['이번 주 다녀올 곳 3개부터 정하자.','검색 수요 높은 글감 먼저.']),
-    S('strategy1','member','오시후','글감 발굴',['#7b4a2f','#b8f0dd','#ff8fc0'],['제목을 더 구체적으로 바꿔볼까.','독자가 궁금한 건 영업시간·주차예요.']),
-    S('strategy1','member','배로운','후킹 카피',['#2c2638','#fff3b0','#c9b8ff'],['첫 줄에서 안 걸리면 다시 써요.','[내돈내산] 태그는 믿음을 줘요.']),
-    S('qa','lead','윤재이','신뢰 검수 팀장',['#2d4b46','#b8f0dd','#b8f0dd'],['과장 표현 스캔 돌립니다.','안 가본 곳을 간 것처럼 쓰면 반려예요.']),
-    S('qa','member','고은결','중복·사실 검사',['#463227','#ffe6f2','#b8f0dd'],['최근 글이랑 겹치는지 확인.','가격·주소는 사진이랑 대조해요.']),
-    S('qa','member','문세인','톤·맞춤법 검수',['#6c3a55','#c9b8ff','#fff3b0'],['과장된 표현은 바로 빼요.','오타 하나가 신뢰를 깎아요.']),
-    S('strategy2','lead','한결','원고 팀장',['#8b534a','#fff3b0','#ff8fc0'],['제목은 지역+특징+상호명 순으로.','첫 문장에 핵심 검색어 꼭 넣어요.']),
-    S('strategy2','member','조민하','본문 작성',['#33304a','#ff8fc0','#b8f0dd'],['사진 흐름 따라 문단을 나눠요.','메뉴·가격은 표로 정리하면 깔끔.']),
-    S('strategy2','member','백지오','마무리 교정',['#5d3a2c','#b8f0dd','#c9b8ff'],['마지막은 저장·댓글 유도로 닫아요.','해시태그는 상호명·지역 위주로.']),
-    S('reels','lead','송하루','숏폼 제작 팀장',['#2c2638','#ff8fc0','#ff8fc0'],['블로그 글을 15초로 쪼개보는 중.','유튜브 넓히면 여기가 바빠져요.']),
-    S('reels','member','권시우','영상 편집',['#4a3a2a','#fff3b0','#b8f0dd'],['도입 3초에 음식 클로즈업부터.','자막은 크게, 모바일 기준으로.']),
-    S('carousel','lead','이담','사진·썸네일 팀장',['#d88d68','#c9b8ff','#c9b8ff'],['원본은 복제만, 보정은 사본에만.','대표컷은 음식 제일 예쁜 걸로.']),
-    S('carousel','member','남소정','보정·레이아웃',['#3a2f4d','#ffe6f2','#ff8fc0'],['밝기만 살짝, 과보정은 안 해요.','썸네일에 가게명 한 줄 넣을까.']),
-    S('carousel','member','표하람','대표컷 선별',['#274a44','#fff3b0','#b8f0dd'],['흔들린 컷은 과감히 버려요.','첫 사진이 클릭을 좌우해요.']),
-    S('partner','lead','정바다','체험단·협찬 팀장',['#563a32','#b8f0dd','#b8f0dd'],['결 맞는 제안만 받아요.','수락은 대표 손으로, 전 초안까지만.']),
-    S('partner','member','구예림','제안 검토',['#452d3f','#c9b8ff','#fff3b0'],['광고는 광고라고 꼭 밝혀요.','방문형 체험단부터 챙겨둘게요.']),
-    S('finance','lead','오재찬','수익·정산 팀장',['#313b56','#fff3b0','#fff3b0'],['애드포스트 들어온 거부터 확인.','협찬비 입금 대기 건 표시해요.']),
-    S('finance','member','심우찬','정산 관리',['#4b3b2c','#b8f0dd','#c9b8ff'],['지연된 입금은 따로 체크해둬요.','작은 수익도 기록은 꼬박꼬박.']),
-    S('review','lead','강보나','성과 리뷰 팀장',['#9c5c72','#ff8fc0','#ff8fc0'],['어떤 검색어로 들어왔는지가 핵심.','터진 글의 공통점을 남겨요.']),
-    S('review','member','윤슬','유입 분석',['#6b4a2f','#c9b8ff','#fff3b0'],['반복할 패턴 1개, 그만둘 패턴 1개.','체류 긴 글을 다음 기획에 넘겨요.']),
+    S('research','lead','서지안','현장 리서치 팀장',['#6b3d34','#fff3b0','#ff8fc0'],['어느 활동에서 아이들이 지루해했지?','교사 손이 제일 많이 가는 순간을 찾아요.']),
+    S('research','member','한도윤','교사 니즈 조사',['#2f2a3d','#c9b8ff','#b8f0dd'],['선생님이 매번 손으로 만드는 자료가 뭘까.','준비 시간을 줄여주는 게 1순위예요.']),
+    S('research','member','유하람','아이 행동 관찰',['#8a4a3c','#b8f0dd','#ff8fc0'],['색이랑 소리에 아이들이 제일 반응해요.','만 4세는 글자보다 그림을 먼저 봐요.']),
+    S('brand','lead','유채린','교육가치 연구 팀장',['#372b4a','#c9b8ff','#c9b8ff'],['재미만 있고 배움이 없으면 안 돼요.','발달 단계에 맞는지부터 따져요.']),
+    S('brand','member','문하진','발달 적합성 점검',['#5a3450','#fff3b0','#ff8fc0'],['버튼이 너무 작으면 아이 손엔 어려워요.','만 3세도 혼자 할 수 있어야 해요.']),
+    S('brand','member','서아린','교육적 의미 정리',['#3c3a4f','#ffe6f2','#c9b8ff'],['이 도구로 뭘 배우는지 한 줄로 정리.','놀이처럼 보이지만 배움이 있게.']),
+    S('strategy1','lead','정다운','아이디어 기획 팀장',['#c26e4b','#ff8fc0','#fff3b0'],['현장 불편 하나 → 도구 하나로 풀어요.','오늘 만들 것 1개만 정해요.']),
+    S('strategy1','member','오시후','아이디어 발굴',['#7b4a2f','#b8f0dd','#ff8fc0'],['색깔악보 다음은 뭐가 좋을까.','타이머·이름뽑기도 수요 있어요.']),
+    S('strategy1','member','배로운','컨셉 잡기',['#2c2638','#fff3b0','#c9b8ff'],['이름부터 아이들이 좋아할 말로.','복잡하면 버려요. 단순함이 생명.']),
+    S('qa','lead','윤재이','안전·검수 팀장',['#2d4b46','#b8f0dd','#b8f0dd'],['아이 손에 쥐어줘도 안전한가 봅니다.','개인정보가 들어가면 바로 반려예요.']),
+    S('qa','member','고은결','안전 점검',['#463227','#ffe6f2','#b8f0dd'],['바깥 링크로 새는 데 없는지 확인.','광고·결제 요소는 절대 안 돼요.']),
+    S('qa','member','문세인','사용성 검수',['#6c3a55','#c9b8ff','#fff3b0'],['설명 없이도 누를 수 있어야 해요.','오타 하나가 수업을 끊어요.']),
+    S('strategy2','lead','한결','기능 설계 팀장',['#8b534a','#fff3b0','#ff8fc0'],['입력은 숫자버튼이 제일 쉬워요.','만든 건 PDF·이미지로 꼭 저장되게.']),
+    S('strategy2','member','조민하','화면 설계',['#33304a','#ff8fc0','#b8f0dd'],['큰 글씨, 큰 버튼, 넉넉한 간격.','한 화면에 할 일 하나만 보이게.']),
+    S('strategy2','member','백지오','입력 방식 설계',['#5d3a2c','#b8f0dd','#c9b8ff'],['색을 눌러서? 숫자를 눌러서?','아이 기준으로 더 쉬운 쪽을 골라요.']),
+    S('reels','lead','송하루','교구 제작 팀장',['#2c2638','#ff8fc0','#ff8fc0'],['화면 도구를 종이 교구로도 뽑아요.','출력해 코팅하면 바로 교구예요.']),
+    S('reels','member','권시우','교구 디자인',['#4a3a2a','#fff3b0','#b8f0dd'],['색 대비를 크게, 멀리서도 보이게.','아이 눈높이 아이콘으로 그려요.']),
+    S('carousel','lead','이담','그래픽·일러스트 팀장',['#d88d68','#c9b8ff','#c9b8ff'],['원본은 두고 사본에만 손대요.','파스텔 톤이 교실이랑 잘 어울려요.']),
+    S('carousel','member','남소정','일러스트',['#3a2f4d','#ffe6f2','#ff8fc0'],['하트·별 같은 친근한 모티브로.','과하지 않게, 깔끔하게.']),
+    S('carousel','member','표하람','아이콘·색 선정',['#274a44','#fff3b0','#b8f0dd'],['무지개 순서가 아이들에게 직관적.','색맹 고려해 모양도 같이 달아요.']),
+    S('partner','lead','정바다','현장 테스트 팀장',['#563a32','#b8f0dd','#b8f0dd'],['실제 반에서 한 번 써봐야 알아요.','아이 반응이 설계보다 정직해요.']),
+    S('partner','member','구예림','반 적용 테스트',['#452d3f','#c9b8ff','#fff3b0'],['선생님이 5분 안에 익히는지 봐요.','막히는 지점을 메모해 와요.']),
+    S('finance','lead','오재찬','자료·배포 팀장',['#313b56','#fff3b0','#fff3b0'],['만든 도구는 한곳에 모아둬요.','이름·버전 붙여서 정리해요.']),
+    S('finance','member','심우찬','자료 정리',['#4b3b2c','#b8f0dd','#c9b8ff'],['다음에 또 쓰게 폴더를 깔끔히.','설명서도 같이 보관해요.']),
+    S('review','lead','강보나','피드백 분석 팀장',['#9c5c72','#ff8fc0','#ff8fc0'],['선생님들이 또 찾는 기능이 뭘까.','칭찬보다 불편을 더 귀담아요.']),
+    S('review','member','윤슬','교사 반응 분석',['#6b4a2f','#c9b8ff','#fff3b0'],['실제로 매일 쓰는 건지가 중요해요.','안 쓰는 기능은 과감히 덜어내요.']),
     S('ops','lead','안도하','미래 커리어실장',['#3b3b49','#b8f0dd','#b8f0dd'],['취업 정해지면 이 방을 싹 바꿀게요.','유아교육이든 사무직이든 준비 완료.']),
-    S('ops','member','천유화','준비 담당',['#573049','#fff3b0','#ff8fc0'],['아직은 자리 데우는 중이에요.','본업 생기면 글감도 늘어나요.']),
-    S('secretary','lead','김세이','비서실장',['#7a453c','#c9b8ff','#c9b8ff'],['대표가 결정할 것만 추립니다.','오늘 발행 예정 글부터 올려요.']),
-    S('secretary','member','홍보름','브리핑 정리',['#334a3a','#ffe6f2','#fff3b0'],['상태별로 묶어서 올릴게요.','막힌 건 먼저 보고해요.']),
+    S('ops','member','천유화','준비 담당',['#573049','#fff3b0','#ff8fc0'],['현장 경험이 곧 아이디어가 돼요.','본업 생기면 만들 것도 늘어나요.']),
+    S('secretary','lead','김세이','비서실장',['#7a453c','#c9b8ff','#c9b8ff'],['대표가 결정할 것만 추립니다.','오늘 만들 도구부터 올려요.']),
+    S('secretary','member','홍보름','브리핑 정리',['#334a3a','#ffe6f2','#fff3b0'],['단계별로 묶어서 보고해요.','막힌 건 먼저 말씀드려요.']),
   ];
   const CEO=S('ceo','ceo','쩡이','대표 · 달빛 아래 최종 결정',['#42283a','#ff8fc0','#fff3b0'],
-    ['밤에 떠오른 아이디어, 아침까지 살려두자.','내돈내산 신뢰가 이 블로그의 전부예요.','취업은 취업대로, 블로그는 블로그대로.']);
+    ['밤에 떠오른 아이디어, 아침까지 살려두자.','아이들이 더 즐겁게 배우면 그걸로 충분해요.','현장의 불편 하나가 다음 도구가 돼요.']);
 
   // assign desks per room
   const byTeam={}; STAFF.forEach(s=>{(byTeam[s.team]=byTeam[s.team]||[]).push(s)});
@@ -630,7 +630,7 @@
                 working:[night?'야근 중 🌙':'근무 중', night?'#ff9db0':'#b8f0dd', night?'밤에도 일하는 중이에요':'자리에서 근무 중'],
                 meeting:['회의 중','#c9b8ff','회의 테이블에 모이는 중'],
                 reporting:['대표 보고','#fbf3c4','팀장들이 대표님께 보고 중'],
-                executing:['안건 실행 중','#9ff0cf','승인된 안건으로 전체 원고 작성 중'] };
+                executing:['제작 명세 작성 중','#9ff0cf','승인된 아이디어로 제작 명세서 작성 중'] };
     const s=map[officeState]||map.off;
     document.getElementById('phaseText').textContent=s[0];
     const dot=document.getElementById('phaseDot'); dot.style.background=s[1]; dot.style.boxShadow='0 0 10px '+s[1];
@@ -678,7 +678,7 @@
   document.getElementById('clockBtn').addEventListener('click',()=>{ if(present) clockOut(); else clockIn(); });
 
   // ---- real AI pipeline: the office actually asks Claude and produces a briefing ----
-  const STEP_DEFS=[['research','🔎 트렌드 조사'],['strategy1','💡 콘텐츠 기획'],['strategy2','✍️ 원고 작성'],['secretary','📋 비서실 보고']];
+  const STEP_DEFS=[['research','🔎 현장 리서치'],['strategy1','💡 아이디어 기획'],['strategy2','✏️ 기능 설계'],['secretary','📋 비서실 보고']];
   function setSteps(){ const el=document.getElementById('steps'); el.innerHTML=''; STEP_DEFS.forEach(([k,label])=>{ const d=document.createElement('span'); d.className='st'; d.id='st-'+k; d.dataset.label=label; d.textContent='○ '+label; el.appendChild(d); }); }
   function setStep(k,state){ const d=document.getElementById('st-'+k); if(!d) return; const mark=state==='working'?'◐':state==='done'?'✓':'○'; d.textContent=mark+' '+d.dataset.label; d.className='st'+(state?(' '+state):''); }
   function esc(t){ return (t==null?'':String(t)); }
@@ -694,11 +694,11 @@
   }
   let ctxForExec=null;
 
-  const P1=n=>`너는 한국 네이버 블로그 트렌드 조사 담당자야. 블로그 주제: "${n}". 지금 사람들이 네이버에 실제로 검색할 법한, 이 주제에 맞는 '블로그 글감 키워드' 6개를 제안해. 각 키워드는 '지역+특징+대상/상호' 조합처럼 구체적으로. 반드시 JSON만 출력: {"keywords":[{"keyword":"...","why":"지금 좋은 이유 한 줄"}]}`;
-  const P2=(n,k)=>`너는 콘텐츠 기획 담당자야. 블로그 주제: "${n}". 아래 후보 키워드 중 오늘 쓸 글 1개를 골라 기획해. 후보: ${JSON.stringify((k.keywords||[]).map(x=>x.keyword))}. 반드시 JSON만: {"pick":"고른 키워드","angle":"글의 각도 한 줄","sections":["소제목1","소제목2","소제목3","소제목4"]}`;
-  const P3=(n,p)=>`너는 네이버 블로그 SEO 원고 담당자야. 주제: "${n}". 오늘 글: "${p.pick}", 각도: "${p.angle}". 네이버 SEO 규칙(제목과 첫 문장에 '지역+특징+상호명/키워드'를 자연스럽게 배치)에 맞춰. 말투는 친근한 반말체(~했어요ㅎㅎ). 반드시 JSON만: {"titles":["제목후보1","제목후보2"],"intro":"도입부 2~3문장, 첫 문장에 핵심 검색어 포함"}`;
-  const P4=(n,p,d)=>`너는 비서실장이야. 아래 오늘 업무를 대표(쩡이)에게 '한 줄 보고'하고, 대표가 오늘 결정할 것 1가지만 제시해. 주제:"${n}" / 오늘글:"${p.pick}" / 제목후보:${JSON.stringify(d.titles||[])}. 반드시 JSON만: {"report":"한 줄 보고","decision":"대표가 결정할 것 1가지"}`;
-  const P5=(n,p,d)=>{ const title=(d&&d.titles&&d.titles[0])||(p&&p.pick)||n; return `너는 네이버 블로그 원고 작성자야. 주제:"${n}". 제목:"${title}". 각도:"${(p&&p.angle)||''}". 소제목:${JSON.stringify((p&&p.sections)||[])}. 이 글의 전체 본문을 네이버 SEO(첫 문단에 핵심 검색어 자연스럽게)와 친근한 반말체(~했어요ㅎㅎ)로, 소제목마다 2~3문단, 마지막은 저장·댓글 유도로 마무리해서 써. 반드시 JSON만: {"title":"최종 제목","body":"전체 본문(문단 사이는 빈 줄, 소제목은 줄 맨 앞에 '■ ')"}`; };
+  const P1=n=>`너는 유아교육 현장을 돕는 에듀테크 기획자야. 현장 주제 또는 불편: "${n}". 어린이집·유치원 현장에서 교사나 아이들에게 실제로 도움이 될 '디지털 도구·교구 아이디어' 6개를 제안해. 각 아이디어는 화면으로 만들 수 있는 구체적인 도구 형태로(예: 색깔악보 만들기, 활동 타이머, 이름 뽑기판). 반드시 JSON만 출력: {"keywords":[{"keyword":"도구 아이디어 이름","why":"현장에 도움되는 이유 한 줄"}]}`;
+  const P2=(n,k)=>`너는 유아교육 에듀테크 기획 담당자야. 현장 주제: "${n}". 아래 아이디어 중 오늘 만들 도구 1개를 골라 기획해. 후보: ${JSON.stringify((k.keywords||[]).map(x=>x.keyword))}. 반드시 JSON만: {"pick":"고른 도구 이름","angle":"이 도구가 현장에서 해결하는 것 한 줄","sections":["핵심 기능1","핵심 기능2","핵심 기능3","핵심 기능4"]}`;
+  const P3=(n,p)=>`너는 유아 도구 UX·기능 설계 담당자야. 도구: "${p.pick}", 해결: "${p.angle}". 만 3~5세 아이와 교사가 쓰기 쉽게 '입력 방식'(예: 숫자버튼/색 터치/드래그)과 '내보내기'(예: PDF·이미지 저장)를 정해. 큰 글씨·큰 버튼 원칙. 반드시 JSON만: {"titles":["입력 방식 결정 한 줄","내보내기·출력 결정 한 줄"],"intro":"화면 구성과 아이가 쓰는 흐름을 2~3문장으로"}`;
+  const P4=(n,p,d)=>`너는 비서실장이야. 아래 오늘 기획을 대표(쩡이)에게 '한 줄 보고'하고, 대표가 오늘 결정할 것 1가지만 제시해. 도구:"${p.pick}" / 설계 포인트:${JSON.stringify(d.titles||[])}. 반드시 JSON만: {"report":"한 줄 보고","decision":"대표가 결정할 것 1가지"}`;
+  const P5=(n,p,d)=>{ const title=(d&&d.titles&&d.titles[0])||(p&&p.pick)||n; return `너는 유아교육 에듀테크 제품 기획자야. 만들 도구:"${(p&&p.pick)||title}". 해결:"${(p&&p.angle)||''}". 핵심 기능:${JSON.stringify((p&&p.sections)||[])}. 이 도구를 실제로 만들기 위한 '제작 명세서'를 써. 반드시 포함: ■ 한 줄 소개 / ■ 핵심 기능 / ■ 입력·조작 방식(아이 기준) / ■ 화면 구성 / ■ 추천 기술(HTML·캔버스 등, 상업적 이용 무료 글꼴 포함) / ■ 내보내기(PDF·이미지) / ■ 현장 사용 팁. 친근한 설명체. 반드시 JSON만: {"title":"도구 이름","body":"전체 명세서(소제목은 줄 맨 앞에 '■ ', 문단 사이는 빈 줄)"}`; };
   function clientPrompt(step,niche,ctx){ return step==='research'?P1(niche): step==='strategy1'?P2(niche,ctx.kw): step==='strategy2'?P3(niche,ctx.plan): step==='secretary'?P4(niche,ctx.plan,ctx.draft): P5(niche,ctx.plan,ctx.draft); }
   // claude.ai 아티팩트 → sample 기능 사용 / Vercel 배포본 → /api/run(서버리스+Anthropic API) 사용
   async function aiStep(step, niche, ctx){
@@ -749,18 +749,18 @@
     running=false; eb.disabled=false; eb.textContent='✅ 다시 실행'; officeState='working'; refreshStateUI();
   }
   function renderFullPost(p){
-    const c=card('📝 안건 실행 — 완성된 블로그 원고');
+    const c=card('📝 제작 명세서 — 이대로 만들면 돼요');
     const t=document.createElement('div'); t.className='titlepick'; t.textContent=esc(p.title); c.appendChild(t);
     const body=document.createElement('div'); body.className='intro'; body.textContent=esc(p.body); c.appendChild(body);
-    const cp=document.createElement('button'); cp.className='copybtn'; cp.textContent='전체 원고 복사';
-    cp.addEventListener('click',()=>{ const ok=()=>{ cp.textContent='복사됐어요 ✓'; setTimeout(()=>cp.textContent='전체 원고 복사',1500); }; const txt=esc(p.title)+'\n\n'+esc(p.body); try{ navigator.clipboard.writeText(txt).then(ok,()=>fallbackCopy(txt,ok)); }catch(_){ fallbackCopy(txt,ok); } });
+    const cp=document.createElement('button'); cp.className='copybtn'; cp.textContent='명세서 전체 복사';
+    cp.addEventListener('click',()=>{ const ok=()=>{ cp.textContent='복사됐어요 ✓'; setTimeout(()=>cp.textContent='명세서 전체 복사',1500); }; const txt=esc(p.title)+'\n\n'+esc(p.body); try{ navigator.clipboard.writeText(txt).then(ok,()=>fallbackCopy(txt,ok)); }catch(_){ fallbackCopy(txt,ok); } });
     c.appendChild(cp);
   }
-  function renderKeywords(kw){ const c=card('🔎 트렌드 조사 — 오늘의 키워드 후보'); const ul=document.createElement('ul'); (kw.keywords||[]).forEach(o=>{ const li=document.createElement('li'); const b=document.createElement('span'); b.className='kw'; b.textContent=esc(o.keyword); const m=document.createElement('span'); m.className='muted'; m.textContent=o.why?(' — '+esc(o.why)):''; li.appendChild(b); li.appendChild(m); ul.appendChild(li); }); c.appendChild(ul); }
-  function renderPlan(p){ const c=card('💡 콘텐츠 기획 — 오늘 쓸 글'); const pk=document.createElement('div'); pk.className='titlepick'; pk.textContent='▶ '+esc(p.pick); const an=document.createElement('div'); an.className='muted'; an.textContent=esc(p.angle); const ul=document.createElement('ul'); (p.sections||[]).forEach(s=>{ const li=document.createElement('li'); li.textContent=esc(s); ul.appendChild(li); }); c.appendChild(pk); c.appendChild(an); c.appendChild(ul); }
-  function renderDraft(d){ const c=card('✍️ 원고 작성 — SEO 제목 & 도입부'); (d.titles||[]).forEach(t=>{ const tt=document.createElement('div'); tt.className='titlepick'; tt.textContent='· '+esc(t); c.appendChild(tt); }); const intro=document.createElement('div'); intro.className='intro'; intro.textContent=esc(d.intro); c.appendChild(intro); const cp=document.createElement('button'); cp.className='copybtn'; cp.textContent='제목·도입부 복사'; cp.addEventListener('click',()=>copyText(((d.titles||[])[0]||'')+'\n\n'+(d.intro||''), cp)); c.appendChild(cp); }
+  function renderKeywords(kw){ const c=card('🔎 현장 리서치 — 오늘의 도구 아이디어'); const ul=document.createElement('ul'); (kw.keywords||[]).forEach(o=>{ const li=document.createElement('li'); const b=document.createElement('span'); b.className='kw'; b.textContent=esc(o.keyword); const m=document.createElement('span'); m.className='muted'; m.textContent=o.why?(' — '+esc(o.why)):''; li.appendChild(b); li.appendChild(m); ul.appendChild(li); }); c.appendChild(ul); }
+  function renderPlan(p){ const c=card('💡 아이디어 기획 — 오늘 만들 도구'); const pk=document.createElement('div'); pk.className='titlepick'; pk.textContent='▶ '+esc(p.pick); const an=document.createElement('div'); an.className='muted'; an.textContent=esc(p.angle); const ul=document.createElement('ul'); (p.sections||[]).forEach(s=>{ const li=document.createElement('li'); li.textContent=esc(s); ul.appendChild(li); }); c.appendChild(pk); c.appendChild(an); c.appendChild(ul); }
+  function renderDraft(d){ const c=card('✏️ 기능 설계 — 입력·출력 & 화면'); (d.titles||[]).forEach(t=>{ const tt=document.createElement('div'); tt.className='titlepick'; tt.textContent='· '+esc(t); c.appendChild(tt); }); const intro=document.createElement('div'); intro.className='intro'; intro.textContent=esc(d.intro); c.appendChild(intro); const cp=document.createElement('button'); cp.className='copybtn'; cp.textContent='설계 내용 복사'; cp.addEventListener('click',()=>copyText(((d.titles||[])[0]||'')+'\n\n'+(d.intro||''), cp)); c.appendChild(cp); }
   function renderBrief(b){ const c=card('📋 비서실 보고 — 대표님께'); const r=document.createElement('div'); r.style.fontSize='14px'; r.style.marginBottom='6px'; r.textContent='“'+esc(b.report)+'”'; const d=document.createElement('div'); d.className='muted'; d.textContent='오늘 결정할 것 → '+esc(b.decision); c.appendChild(r); c.appendChild(d); }
-  function copyText(txt,btn){ const ok=()=>{ btn.textContent='복사됐어요 ✓'; setTimeout(()=>btn.textContent='제목·도입부 복사',1500); }; try{ navigator.clipboard.writeText(txt).then(ok,()=>fallbackCopy(txt,ok)); }catch(e){ fallbackCopy(txt,ok); } }
+  function copyText(txt,btn){ const ok=()=>{ btn.textContent='복사됐어요 ✓'; setTimeout(()=>btn.textContent='설계 내용 복사',1500); }; try{ navigator.clipboard.writeText(txt).then(ok,()=>fallbackCopy(txt,ok)); }catch(e){ fallbackCopy(txt,ok); } }
   function fallbackCopy(txt,ok){ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); ok(); }catch(_){} document.body.removeChild(ta); }
   document.getElementById('runAI').addEventListener('click', runDay);
   document.getElementById('runExec').addEventListener('click', executeDecision);

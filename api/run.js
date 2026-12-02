@@ -8,18 +8,18 @@ import Anthropic from "@anthropic-ai/sdk";
 const MODEL = "claude-opus-5-5";
 
 function buildPrompt(step, b) {
-  const n = b.niche || "블로그";
+  const n = b.niche || "유아교육 현장";
   if (step === "research")
-    return `너는 한국 네이버 블로그 트렌드 조사 담당자야. 블로그 주제: "${n}". 지금 사람들이 네이버에 실제로 검색할 법한, 이 주제에 맞는 '블로그 글감 키워드' 6개를 제안해. 각 키워드는 '지역+특징+대상/상호' 조합처럼 구체적으로. 반드시 JSON만 출력: {"keywords":[{"keyword":"...","why":"지금 좋은 이유 한 줄"}]}`;
+    return `너는 유아교육 현장을 돕는 에듀테크 기획자야. 현장 주제 또는 불편: "${n}". 어린이집·유치원 현장에서 교사나 아이들에게 실제로 도움이 될 '디지털 도구·교구 아이디어' 6개를 제안해. 각 아이디어는 화면으로 만들 수 있는 구체적인 도구 형태로(예: 색깔악보 만들기, 활동 타이머, 이름 뽑기판). 반드시 JSON만 출력: {"keywords":[{"keyword":"도구 아이디어 이름","why":"현장에 도움되는 이유 한 줄"}]}`;
   if (step === "strategy1")
-    return `너는 콘텐츠 기획 담당자야. 블로그 주제: "${n}". 아래 후보 키워드 중 오늘 쓸 글 1개를 골라 기획해. 후보: ${JSON.stringify((b.kw && b.kw.keywords || []).map((x) => x.keyword))}. 반드시 JSON만: {"pick":"고른 키워드","angle":"글의 각도 한 줄","sections":["소제목1","소제목2","소제목3","소제목4"]}`;
+    return `너는 유아교육 에듀테크 기획 담당자야. 현장 주제: "${n}". 아래 아이디어 중 오늘 만들 도구 1개를 골라 기획해. 후보: ${JSON.stringify((b.kw && b.kw.keywords || []).map((x) => x.keyword))}. 반드시 JSON만: {"pick":"고른 도구 이름","angle":"이 도구가 현장에서 해결하는 것 한 줄","sections":["핵심 기능1","핵심 기능2","핵심 기능3","핵심 기능4"]}`;
   if (step === "strategy2")
-    return `너는 네이버 블로그 SEO 원고 담당자야. 주제: "${n}". 오늘 글: "${b.plan && b.plan.pick}", 각도: "${b.plan && b.plan.angle}". 네이버 SEO 규칙(제목과 첫 문장에 '지역+특징+상호명/키워드'를 자연스럽게 배치)에 맞춰. 말투는 친근한 반말체(~했어요ㅎㅎ). 반드시 JSON만: {"titles":["제목후보1","제목후보2"],"intro":"도입부 2~3문장, 첫 문장에 핵심 검색어 포함"}`;
+    return `너는 유아 도구 UX·기능 설계 담당자야. 도구: "${b.plan && b.plan.pick}", 해결: "${b.plan && b.plan.angle}". 만 3~5세 아이와 교사가 쓰기 쉽게 '입력 방식'(예: 숫자버튼/색 터치/드래그)과 '내보내기'(예: PDF·이미지 저장)를 정해. 큰 글씨·큰 버튼 원칙. 반드시 JSON만: {"titles":["입력 방식 결정 한 줄","내보내기·출력 결정 한 줄"],"intro":"화면 구성과 아이가 쓰는 흐름을 2~3문장으로"}`;
   if (step === "secretary")
-    return `너는 비서실장이야. 아래 오늘 업무를 대표(쩡이)에게 '한 줄 보고'하고, 대표가 오늘 결정할 것 1가지만 제시해. 주제:"${n}" / 오늘글:"${b.plan && b.plan.pick}" / 제목후보:${JSON.stringify((b.draft && b.draft.titles) || [])}. 반드시 JSON만: {"report":"한 줄 보고","decision":"대표가 결정할 것 1가지"}`;
+    return `너는 비서실장이야. 아래 오늘 기획을 대표(쩡이)에게 '한 줄 보고'하고, 대표가 오늘 결정할 것 1가지만 제시해. 도구:"${b.plan && b.plan.pick}" / 설계 포인트:${JSON.stringify((b.draft && b.draft.titles) || [])}. 반드시 JSON만: {"report":"한 줄 보고","decision":"대표가 결정할 것 1가지"}`;
   if (step === "execute") {
     const title = (b.draft && b.draft.titles && b.draft.titles[0]) || (b.plan && b.plan.pick) || n;
-    return `너는 네이버 블로그 원고 작성자야. 주제:"${n}". 제목:"${title}". 각도:"${(b.plan && b.plan.angle) || ""}". 소제목:${JSON.stringify((b.plan && b.plan.sections) || [])}. 이 글의 전체 본문을 네이버 SEO(첫 문단에 핵심 검색어 자연스럽게)와 친근한 반말체(~했어요ㅎㅎ)로, 소제목마다 2~3문단, 마지막은 저장·댓글 유도로 마무리해서 써. 반드시 JSON만: {"title":"최종 제목","body":"전체 본문(문단 사이는 빈 줄, 소제목은 줄 맨 앞에 '■ ')"}`;
+    return `너는 유아교육 에듀테크 제품 기획자야. 만들 도구:"${(b.plan && b.plan.pick) || title}". 해결:"${(b.plan && b.plan.angle) || ""}". 핵심 기능:${JSON.stringify((b.plan && b.plan.sections) || [])}. 이 도구를 실제로 만들기 위한 '제작 명세서'를 써. 반드시 포함: ■ 한 줄 소개 / ■ 핵심 기능 / ■ 입력·조작 방식(아이 기준) / ■ 화면 구성 / ■ 추천 기술(HTML·캔버스 등, 상업적 이용 무료 글꼴 포함) / ■ 내보내기(PDF·이미지) / ■ 현장 사용 팁. 친근한 설명체. 반드시 JSON만: {"title":"도구 이름","body":"전체 명세서(소제목은 줄 맨 앞에 '■ ', 문단 사이는 빈 줄)"}`;
   }
   return null;
 }
