@@ -316,6 +316,14 @@
       placed.push({x:x,y:y,deg:it.deg});
       x+=M.chip+M.gap;
     }
+    // 각 줄을 가로 가운데 정렬
+    var area=SHEET_W-2*M.pad, rows={};
+    placed.forEach(function(p){ (rows[p.y]=rows[p.y]||[]).push(p); });
+    Object.keys(rows).forEach(function(k){
+      var row=rows[k], firstX=row[0].x, lastRight=row[row.length-1].x+M.chip, w=lastRight-firstX;
+      var shift=(area-w)/2-(firstX-M.pad);
+      for(var j=0;j<row.length;j++) row[j].x+=shift;
+    });
     return {placed:placed, bottom:y+M.chipH};
   }
 
