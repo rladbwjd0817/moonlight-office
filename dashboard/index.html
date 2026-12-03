@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MOONLIGHT 대시보드</title>
+<meta name="description" content="MOONLIGHT 유아교육 에듀테크 스튜디오 — 12개 팀 30명이 현장 리서치부터 기획·제작·배포까지. 공개 도구 한눈에 보기.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#ff7eb0; --pink-d:#e85f97; --pink-soft:#ffd3e6; --pink-line:#ffb3d1;
+    --bg:#ffe6f0; --bg2:#ffd8ea;
+    --win:#ffffff; --bar:#ffd7e8; --bar2:#ffc6de;
+    --ink:#4e3b47; --ink2:#2f2430; --muted:#b089a0;
+    --yellow:#fff3c4; --mint:#cdeedd; --lilac:#e7ddfb; --peach:#ffe1cf; --rose:#ffd9e6;
+    --green:#49c08a; --line:#f2d5e3;
+    --disp:'Jua', system-ui, sans-serif;
+    --body:'Jua', 'Malgun Gothic', system-ui, sans-serif;
+    --pixel:'Press Start 2P', monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:var(--body); color:var(--ink);
+    background:
+      radial-gradient(1200px 500px at 50% -10%, #fff0f7, transparent),
+      linear-gradient(160deg, var(--bg), var(--bg2));
+    min-height:100vh; padding:16px; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1000px; margin:0 auto}
+  a{color:inherit}
+
+  /* ---- top bar ---- */
+  .topbar{
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    background:var(--win); border:2px solid var(--pink-line);
+    border-radius:16px; padding:12px 16px; box-shadow:0 6px 0 #ffc6de;
+  }
+  .brand{display:flex; align-items:center; gap:10px; margin-right:auto}
+  .brand .m{font-size:22px; filter:drop-shadow(0 2px 2px #ffbcd7)}
+  .brand b{font-family:var(--pixel); font-size:13px; color:var(--pink-d); letter-spacing:.5px}
+  .nav{display:flex; gap:8px; flex-wrap:wrap}
+  .nav a{
+    text-decoration:none; font-size:13px; font-weight:400;
+    background:#fff; border:2px solid var(--pink-line); color:var(--pink-d);
+    border-radius:11px; padding:8px 13px; display:inline-flex; align-items:center; gap:6px;
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .nav a:hover{transform:translateY(-1px); box-shadow:0 4px 0 #ffcbe0}
+  .nav a.active{background:var(--pink-soft); border-color:var(--pink-d)}
+  .nav a.primary{background:linear-gradient(145deg,#ff8fbd,#ff6fa6); color:#fff; border-color:#ff6fa6; box-shadow:0 4px 0 #e2558a}
+  .nav a.primary:hover{box-shadow:0 5px 0 #e2558a}
+
+  /* ---- window shell ---- */
+  .win{background:var(--win); border:2px solid var(--pink-line); border-radius:16px; margin-top:16px; overflow:hidden; box-shadow:0 6px 0 #ffcbe0}
+  .win > .bar{
+    display:flex; align-items:center; gap:8px;
+    background:linear-gradient(180deg,var(--bar),var(--bar2));
+    border-bottom:2px solid var(--pink-line);
+    padding:9px 13px; font-family:var(--pixel); font-size:9.5px; color:var(--pink-d); letter-spacing:.3px;
+  }
+  .win > .bar .dots{margin-left:auto; display:flex; gap:7px; color:#e58cb3; font-size:12px; line-height:1}
+  .win > .bar .dots i{width:11px;height:11px;border-radius:50%;display:inline-block;border:1.5px solid #e58cb3}
+  .win > .bar .dots i.y{background:#ffd76b;border-color:#f0b43c}
+  .win > .bar .dots i.g{background:#8fe0b0;border-color:#4ec08a}
+  .win > .bar .dots i.r{background:#ff9bb8;border-color:#ef6f93}
+  .win .body{padding:18px}
+
+  /* ---- hero ---- */
+  .hero .tag{font-family:var(--pixel); font-size:9px; color:var(--pink-d); letter-spacing:.5px}
+  .hero h1{font-family:var(--disp); font-weight:400; font-size:clamp(26px,5vw,40px); line-height:1.25; margin:10px 0 6px; color:var(--ink2)}
+  .hero h1 .mark{background:linear-gradient(transparent 58%, #ffe08a 58%); padding:0 2px}
+  .hero p.lead{font-size:15px; color:var(--ink); margin:6px 0 0; max-width:52ch}
+  .hero .heroGrid{display:flex; gap:16px; flex-wrap:wrap; align-items:center; justify-content:space-between}
+  .hero .heroGrid > div:first-child{flex:1 1 320px}
+  .heroCta{flex:1 1 220px; max-width:300px}
+  .heroCta .pill{
+    display:flex; align-items:center; gap:10px; justify-content:center;
+    background:var(--yellow); border:2px solid #f3d976; border-radius:14px;
+    padding:16px 14px; font-size:15px; color:#7a5c12; text-align:center; font-family:var(--disp);
+  }
+  .heroCta .pill .blink{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(73,192,138,.6); animation:blink 1.6s infinite}
+  @keyframes blink{0%{box-shadow:0 0 0 0 rgba(73,192,138,.55)}70%{box-shadow:0 0 0 9px rgba(73,192,138,0)}100%{box-shadow:0 0 0 0 rgba(73,192,138,0)}}
+  .heroCta small{display:block; text-align:center; color:var(--muted); font-size:11.5px; margin-top:8px}
+
+  /* ---- stats ---- */
+  .stats{display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:16px}
+  .stat{border-radius:16px; padding:15px 14px; border:2px solid rgba(0,0,0,.05); box-shadow:0 5px 0 rgba(0,0,0,.05); position:relative; min-height:104px; display:flex; flex-direction:column}
+  .stat.s1{background:var(--yellow)} .stat.s2{background:var(--mint)} .stat.s3{background:var(--rose)} .stat.s4{background:var(--lilac)} .stat.s5{background:var(--peach)}
+  .stat .k{font-family:var(--disp); font-size:13px; color:#6b5560}
+  .stat .v{font-family:var(--disp); font-size:34px; line-height:1; margin-top:auto; color:var(--ink2)}
+  .stat .u{position:absolute; right:12px; bottom:12px; font-family:var(--pixel); font-size:8px; color:#a98a98; letter-spacing:.5px}
+
+  /* ---- two columns ---- */
+  .cols{display:grid; grid-template-columns:5fr 7fr; gap:16px}
+  .cols .win{margin-top:16px}
+
+  /* pipeline */
+  .nowbox{background:linear-gradient(135deg,#fff0f6,#ffe4ef); border:2px solid var(--pink-line); border-radius:13px; padding:13px 14px; display:flex; align-items:center; gap:10px}
+  .nowbox .lbl{font-family:var(--pixel); font-size:8px; color:var(--pink-d); letter-spacing:.5px}
+  .nowbox .big{font-family:var(--disp); font-size:19px; color:var(--ink2); margin-top:3px}
+  .onpill{margin-left:auto; display:inline-flex; align-items:center; gap:7px; background:#e4f8ee; border:2px solid #9fe3c1; color:#2f9169; font-family:var(--disp); font-size:13px; border-radius:999px; padding:6px 13px}
+  .onpill .d{width:9px;height:9px;border-radius:50%;background:var(--green)}
+  .flow{list-style:none; margin:14px 0 0; padding:0}
+  .flow li{display:flex; align-items:center; gap:11px; padding:9px 2px; border-bottom:1px dashed var(--line); font-size:14.5px}
+  .flow li:last-child{border-bottom:0}
+  .flow .no{font-family:var(--pixel); font-size:9px; color:var(--muted); width:20px}
+  .flow .ck{margin-left:auto; width:22px;height:22px;border-radius:7px; display:grid; place-items:center; font-size:12px; background:var(--mint); color:#2f9169; border:1.5px solid #9fe3c1}
+
+  /* board */
+  .tabs{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:4px}
+  .tabs button{
+    font-family:var(--body); font-size:12.5px; cursor:pointer; color:var(--pink-d);
+    background:#fff; border:2px solid var(--pink-line); border-radius:999px; padding:6px 12px;
+  }
+  .tabs button.on{background:var(--pink-soft); border-color:var(--pink-d); color:var(--ink2)}
+  .boardList{display:grid; grid-template-columns:1fr 1fr; gap:11px; margin-top:12px}
+  .tcard{display:flex; align-items:flex-start; gap:11px; border:2px solid var(--line); border-radius:13px; padding:12px; background:#fffdfe}
+  .tcard .av{width:40px;height:40px;flex:none;border-radius:11px; display:grid; place-items:center; font-size:20px}
+  .tcard .nm{font-family:var(--disp); font-size:15px; color:var(--ink2); display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+  .tcard .lead{font-size:12px; color:var(--pink-d)}
+  .tcard .task{font-size:12.5px; color:#8a7580; margin-top:3px; line-height:1.4}
+  .tcard .st{margin-left:auto; flex:none; font-size:11px; font-family:var(--disp); padding:3px 9px; border-radius:999px; white-space:nowrap}
+  .st.on{background:#e4f8ee; color:#2f9169; border:1.5px solid #9fe3c1}
+  .st.wait{background:#f1edf7; color:#8a76b5; border:1.5px solid #cfc3e6}
+
+  /* tools */
+  .toolGrid{display:grid; grid-template-columns:repeat(2,1fr); gap:13px}
+  .tool{display:flex; gap:13px; align-items:center; border:2px solid var(--line); border-radius:14px; padding:14px; background:#fffdfe}
+  .tool .ic{width:50px;height:50px;flex:none;border-radius:13px; display:grid; place-items:center; font-size:26px; background:var(--pink-soft)}
+  .tool .nm{font-family:var(--disp); font-size:17px; color:var(--ink2)}
+  .tool .ds{font-size:12.5px; color:#8a7580; margin-top:2px}
+  .tool .go{margin-left:auto; flex:none}
+  .tool .go a{text-decoration:none; font-family:var(--disp); font-size:13.5px; background:linear-gradient(145deg,#ff8fbd,#ff6fa6); color:#fff; border-radius:11px; padding:9px 15px; display:inline-block; box-shadow:0 4px 0 #e2558a}
+  .tool .go a:hover{transform:translateY(-1px)}
+  .tool.soon{opacity:.72}
+  .tool .soonbadge{margin-left:auto; flex:none; font-family:var(--disp); font-size:12px; color:#8a76b5; background:#f1edf7; border:2px solid #cfc3e6; border-radius:11px; padding:8px 13px}
+  .freeTag{display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:#2f9169; background:#e4f8ee; border:1.5px solid #9fe3c1; border-radius:999px; padding:3px 10px; font-family:var(--disp)}
+
+  footer{margin:20px 2px 6px; text-align:center; color:var(--muted); font-size:12px; line-height:1.7}
+  footer b{color:var(--pink-d)}
+
+  @media (max-width:760px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .cols{grid-template-columns:1fr}
+    .boardList{grid-template-columns:1fr}
+    .toolGrid{grid-template-columns:1fr}
+    .win .body{padding:15px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand"><span class="m">🌙</span><b>MOONLIGHT</b></div>
+    <nav class="nav">
+      <a href="/">🖥 라이브 오피스</a>
+      <a href="/dashboard/" class="active">📋 대시보드</a>
+      <a href="#tools">🎵 공개 도구</a>
+      <a href="/" class="primary">🌙 대표 출근</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="win hero">
+    <div class="bar">moonlight.exe — 대표실 <span class="dots"><i class="y"></i><i class="g"></i><i class="r"></i></span></div>
+    <div class="body">
+      <div class="heroGrid">
+        <div>
+          <div class="tag">MOONLIGHT STUDIO · 에듀테크 도구 공방</div>
+          <h1>오늘 스튜디오가 어떻게<br>움직이는지 <span class="mark">한눈에</span> 보여드려요</h1>
+          <p class="lead">AI는 비서, 결정은 대표님. 12개 팀 30명이 현장 리서치부터 기획·설계·제작·배포까지 한 흐름으로 움직여, 교실에서 바로 쓰는 도구를 만들어요.</p>
+        </div>
+        <div class="heroCta">
+          <div class="pill"><span class="blink"></span>AI 팀원들이 근무 중…</div>
+          <small>실제 공개·배포는 대표 승인 후 진행돼요</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats">
+    <div class="stat s1"><div class="k">AI 직원</div><div class="v">30</div><div class="u">STAFF</div></div>
+    <div class="stat s2"><div class="k">부서</div><div class="v">12</div><div class="u">TEAMS</div></div>
+    <div class="stat s3"><div class="k">출시 도구</div><div class="v">2</div><div class="u">SHIPPED</div></div>
+    <div class="stat s4"><div class="k">준비 중</div><div class="v">2</div><div class="u">BACKLOG</div></div>
+    <div class="stat s5"><div class="k">제작비</div><div class="v">0<span style="font-size:17px">원</span></div><div class="u">AI-FREE</div></div>
+  </section>
+
+  <div class="cols">
+    <!-- PIPELINE -->
+    <section class="win">
+      <div class="bar">pipeline.status <span class="dots"><i class="y"></i><i class="g"></i><i class="r"></i></span></div>
+      <div class="body">
+        <div class="nowbox">
+          <div>
+            <div class="lbl">NOW LIVE</div>
+            <div class="big">공개 도구 2종</div>
+          </div>
+          <span class="onpill"><span class="d"></span>운영 중</span>
+        </div>
+        <ol class="flow">
+          <li><span class="no">01</span> 현장 불편 발견 <span class="ck">✓</span></li>
+          <li><span class="no">02</span> 아이디어 기획 <span class="ck">✓</span></li>
+          <li><span class="no">03</span> 기능·화면 설계 <span class="ck">✓</span></li>
+          <li><span class="no">04</span> 안전·검수 <span class="ck">✓</span></li>
+          <li><span class="no">05</span> 교구 제작 <span class="ck">✓</span></li>
+          <li><span class="no">06</span> 자료·배포(공개) <span class="ck">✓</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- BOARD -->
+    <section class="win">
+      <div class="bar">team_office.board <span class="dots"><i class="y"></i><i class="g"></i><i class="r"></i></span></div>
+      <div class="body">
+        <div style="font-family:var(--pixel);font-size:8px;color:var(--pink-d);letter-spacing:.5px;margin-bottom:6px">LIVE OFFICE</div>
+        <div style="font-family:var(--disp);font-size:19px;color:var(--ink2);margin-bottom:12px">12개 부서 · 팀장 12명 현황</div>
+        <div class="tabs" id="tabs">
+          <button data-f="all" class="on">전체</button>
+          <button data-f="plan">리서치·기획</button>
+          <button data-f="make">설계·제작</button>
+          <button data-f="check">검수·테스트</button>
+          <button data-f="dist">배포·분석</button>
+          <button data-f="sup">지원</button>
+        </div>
+        <div class="boardList" id="boardList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- TOOLS -->
+  <section class="win" id="tools">
+    <div class="bar">shipped.tools — 공개 도구 <span class="dots"><i class="y"></i><i class="g"></i><i class="r"></i></span></div>
+    <div class="body">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:13px">
+        <div style="font-family:var(--disp);font-size:19px;color:var(--ink2)">스튜디오가 만든 교실 도구</div>
+        <span class="freeTag">✓ 공개 · 무료 · AI 없음</span>
+      </div>
+      <div class="toolGrid">
+        <div class="tool">
+          <div class="ic">🎵</div>
+          <div><div class="nm">색깔악보 만들기</div><div class="ds">계이름을 색깔 악보로 · 피아노 소리 · PDF·JPG 저장</div></div>
+          <div class="go"><a href="/saekkal/">열기</a></div>
+        </div>
+        <div class="tool">
+          <div class="ic">🖼️</div>
+          <div><div class="nm">사진 콜라주</div><div class="ds">활동 사진을 한 장으로 · 2~9칸 · 서버 업로드 없음</div></div>
+          <div class="go"><a href="/collage/">열기</a></div>
+        </div>
+        <div class="tool soon">
+          <div class="ic">📝</div>
+          <div><div class="nm">발달노트</div><div class="ds">영역별 관찰 기록지 (브라우저에만 저장)</div></div>
+          <span class="soonbadge">준비 중</span>
+        </div>
+        <div class="tool soon">
+          <div class="ic">📒</div>
+          <div><div class="nm">일지 지침서</div><div class="ds">일지 작성 체크리스트 + 문구 도우미</div></div>
+          <span class="soonbadge">준비 중</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    🌙 <b>MOONLIGHT</b> 유아교육 에듀테크 스튜디오 · 쩡이가 기획·디자인<br>
+    영감: 갓생맘 🎀 @godseng.mom
+  </footer>
+</div>
+
+<script>
+  var TEAMS=[
+    {g:'plan', ic:'🔎', name:'현장 리서치실', lead:'서지안', task:'어느 활동에서 아이들이 지루해했지?', tint:'#dce8ff', st:'on'},
+    {g:'plan', ic:'🌱', name:'교육가치 연구실', lead:'유채린', task:'재미만 있고 배움이 없으면 안 돼요.', tint:'#d6f5e6', st:'on'},
+    {g:'plan', ic:'💡', name:'아이디어 기획실', lead:'정다운', task:'현장 불편 하나 → 도구 하나로 풀어요.', tint:'#fff3c4', st:'on'},
+    {g:'make', ic:'✏️', name:'기능 설계실', lead:'한결', task:'입력은 숫자버튼이 제일 쉬워요.', tint:'#ffdcec', st:'on'},
+    {g:'make', ic:'🎨', name:'교구 제작실', lead:'송하루', task:'화면 도구를 종이 교구로도 뽑아요.', tint:'#ffd9e0', st:'on'},
+    {g:'make', ic:'🖼️', name:'그래픽·일러스트실', lead:'이담', task:'파스텔 톤이 교실이랑 잘 어울려요.', tint:'#e7ddfb', st:'on'},
+    {g:'check', ic:'🛡️', name:'안전·검수실', lead:'윤재이', task:'아이 손에 쥐어줘도 안전한가 봅니다.', tint:'#d6f5e6', st:'on'},
+    {g:'check', ic:'🧪', name:'현장 테스트실', lead:'정바다', task:'실제 반에서 한 번 써봐야 알아요.', tint:'#d6f5e6', st:'on'},
+    {g:'dist', ic:'📦', name:'자료·배포실', lead:'오재찬', task:'만든 도구는 한곳에 모아둬요.', tint:'#fff3c4', st:'on'},
+    {g:'dist', ic:'📈', name:'피드백 분석실', lead:'강보나', task:'선생님들이 또 찾는 기능이 뭘까.', tint:'#ffd9e0', st:'on'},
+    {g:'sup', ic:'🎓', name:'미래 커리어실', lead:'안도하', task:'취업 정해지면 이 방을 싹 바꿀게요.', tint:'#dce8ff', st:'wait'},
+    {g:'sup', ic:'📋', name:'비서실', lead:'김세이', task:'대표가 결정할 것만 추립니다.', tint:'#e7ddfb', st:'on'}
+  ];
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  var list=document.getElementById('boardList');
+  function render(f){
+    list.innerHTML='';
+    TEAMS.filter(function(t){return f==='all'||t.g===f;}).forEach(function(t){
+      var el=document.createElement('div'); el.className='tcard';
+      var stTxt=t.st==='on'?'가동 중':'대기 중';
+      el.innerHTML=
+        '<div class="av" style="background:'+t.tint+'">'+t.ic+'</div>'+
+        '<div style="min-width:0"><div class="nm">'+esc(t.name)+'</div>'+
+        '<div class="lead">'+esc(t.lead)+' 팀장</div>'+
+        '<div class="task">'+esc(t.task)+'</div></div>'+
+        '<span class="st '+t.st+'">'+stTxt+'</span>';
+      list.appendChild(el);
+    });
+  }
+  document.getElementById('tabs').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    [].forEach.call(this.querySelectorAll('button'),function(x){x.classList.remove('on');});
+    b.classList.add('on'); render(b.getAttribute('data-f'));
+  });
+  render('all');
+</script>
+</body>
+</html>
