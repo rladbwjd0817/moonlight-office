@@ -141,6 +141,7 @@
           <button data-c="2">2칸</button>
           <button data-c="4" class="on">4칸</button>
           <button data-c="6">6칸</button>
+          <button data-c="8">8칸</button>
           <button data-c="9">9칸</button>
         </div>
       </div>
@@ -250,6 +251,7 @@
     if(n===2) return o==='land'?{c:2,r:1}:{c:1,r:2};
     if(n===4) return {c:2,r:2};
     if(n===6) return o==='land'?{c:3,r:2}:{c:2,r:3};
+    if(n===8) return o==='land'?{c:4,r:2}:{c:2,r:4};
     return {c:3,r:3};
   }
   function computeCells(){
