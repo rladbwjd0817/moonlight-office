@@ -59,6 +59,13 @@
     background:var(--panel2); color:var(--ink); font-family:var(--disp); font-size:1.05rem;
   }
   .field input[type=text]:focus{outline:none; border-color:var(--accent)}
+  #pasteIn{
+    width:100%; padding:9px 11px; border:1.6px solid var(--line); border-radius:12px;
+    background:var(--panel2); color:var(--ink); font-family:var(--disp); font-size:1rem;
+    resize:vertical; min-height:46px; box-sizing:border-box; line-height:1.5; margin-bottom:8px;
+  }
+  #pasteIn:focus{outline:none; border-color:var(--accent)}
+  #pasteIn::placeholder{color:var(--muted); font-family:var(--ui); font-size:.8rem}
 
   .pad{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
   .note-btn{
@@ -141,6 +148,15 @@
         <button class="mini" id="btnBreak">줄 바꿈 <small>(Enter)</small></button>
         <button class="mini" id="btnBack">한 칸 지우기 <small>(⌫)</small></button>
         <button class="mini warn" id="btnClear">전체 지우기</button>
+      </div>
+
+      <div class="paste-wrap" style="margin-top:14px">
+        <label for="pasteIn" style="display:block; font-size:.82rem; color:var(--muted); margin-bottom:5px; font-weight:600">🎵 계이름·숫자 붙여넣기 <span style="font-weight:400">— 한 번에 색칠</span></label>
+        <textarea id="pasteIn" rows="2" placeholder="예) 솔솔라라솔솔미   또는   5 5 6 6 5 5 3  ／  마디는 /, 줄은 줄바꿈(Enter)"></textarea>
+        <div class="ctrl-row">
+          <button class="mini" id="btnPaste">붙여넣어 채우기</button>
+          <button class="mini" id="btnPasteAdd">뒤에 이어 붙이기</button>
+        </div>
       </div>
 
       <h2 style="margin-top:16px">③ 꾸미기</h2>
@@ -265,6 +281,45 @@
   $('btnBreak').onclick=addBreak;
   $('btnBack').onclick=back;
   $('btnClear').onclick=clearAll;
+
+  // ---- 계이름/숫자 붙여넣기 → 자동 색깔악보 ----
+  function parseScore(text){
+    var high=/높은\s*도|높도|도['’↑]|↑도/g;
+    var nameMap={'도':'1','레':'2','미':'3','파':'4','솔':'5','라':'6','시':'7'};
+    function toDigits(str){
+      str=str.replace(high,'8').replace(/[도레미파솔라시]/g,function(c){ return nameMap[c]||''; });
+      var arr=[]; for(var i=0;i<str.length;i++){ var c=str[i]; if(c>='1'&&c<='8') arr.push(parseInt(c,10)); }
+      return arr;
+    }
+    var items=[], lines=String(text).split(/\r?\n/);
+    for(var li=0; li<lines.length; li++){
+      var segs=lines[li].split(/[\/|]/), lineItems=[], any=false;
+      for(var si=0; si<segs.length; si++){
+        var ds=toDigits(segs[si]); if(ds.length===0) continue;
+        if(any) lineItems.push({t:'gap'});
+        for(var k=0;k<ds.length;k++) lineItems.push({t:'note',deg:ds[k]});
+        any=true;
+      }
+      if(lineItems.length===0) continue;
+      if(items.length>0) items.push({t:'break'});
+      for(var m=0;m<lineItems.length;m++) items.push(lineItems[m]);
+    }
+    return items;
+  }
+  function countNotes(arr){ var n=0; for(var i=0;i<arr.length;i++) if(arr[i].t==='note') n++; return n; }
+  function doPaste(append){
+    var txt=$('pasteIn').value||'';
+    var parsed=parseScore(txt);
+    if(parsed.length===0){ toast('읽을 계이름·숫자가 없어요'); return; }
+    if(append){
+      if(state.items.length>0) state.items.push({t:'break'});
+      state.items=state.items.concat(parsed);
+    } else { state.items=parsed; }
+    render(); save();
+    toast(countNotes(parsed)+'개 음을 넣었어요 🎵');
+  }
+  $('btnPaste').onclick=function(){ doPaste(false); };
+  $('btnPasteAdd').onclick=function(){ doPaste(true); };
   titleEl.oninput=function(){ state.title=titleEl.value; render(); save(); };
   subEl.oninput=function(){ state.sub=subEl.value; render(); save(); };
   $('optNum').onchange=function(){ state.showNum=this.checked; render(); save(); };
