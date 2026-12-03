@@ -110,6 +110,8 @@
     font-size:1rem; color:#fff; background:var(--accent); box-shadow:0 5px 14px rgba(255,143,177,.45);
   }
   .btn.lav{background:var(--lav); box-shadow:0 5px 14px rgba(155,140,255,.4)}
+  .btn.play{background:#4FC08D; box-shadow:0 5px 14px rgba(79,192,141,.42)}
+  .btn.play:disabled{opacity:.6; cursor:default}
   .btn:active{transform:translateY(1px)}
   .btn[disabled]{opacity:.5; cursor:default; box-shadow:none}
   .sheet-scroll{width:100%; overflow:auto; border-radius:14px; background:#00000008; padding:4px}
@@ -177,6 +179,7 @@
       </div>
       <label class="opt"><input type="checkbox" id="optNum" checked> 숫자도 함께 표시</label>
       <label class="opt"><input type="checkbox" id="optCap" checked> "계이름 보고 연주해요" 문구 넣기</label>
+      <label class="opt"><input type="checkbox" id="optSound" checked> 🔊 음 누를 때 피아노 소리</label>
 
       <p class="hint">
         💡 <b>1=도, 2=레, 3=미, 4=파, 5=솔, 6=라, 7=시</b><br>
@@ -189,6 +192,7 @@
       <div class="preview-head">
         <span class="ttl">🎼 미리보기</span>
         <div class="export">
+          <button class="btn play" id="btnPlay">▶ 들어보기</button>
           <button class="btn" id="btnJpg">🖼️ JPG로 저장</button>
           <button class="btn lav" id="btnPdf">📄 PDF로 저장</button>
         </div>
@@ -221,7 +225,7 @@
   // ---- 상태 ----
   var state={
     title:'비행기', sub:'풀잎향기 친구들',
-    pal:'rainbow', showNum:true, caption:true,
+    pal:'rainbow', showNum:true, caption:true, sound:true,
     items:[]
   };
   // 예시곡: 비행기 (3=미 2=레 1=도 5=솔)
@@ -251,7 +255,7 @@
   var cv=$('sheet'), ctx=cv.getContext('2d');
   var titleEl=$('title'), subEl=$('sub');
   titleEl.value=state.title; subEl.value=state.sub;
-  $('optNum').checked=state.showNum; $('optCap').checked=state.caption;
+  $('optNum').checked=state.showNum; $('optCap').checked=state.caption; $('optSound').checked=state.sound!==false;
 
   // 음 버튼(팔레트 범례 겸용)
   var pad=$('pad');
@@ -280,7 +284,7 @@
   });
 
   // ---- 입력 액션 ----
-  function addNote(d,octOverride){ var o=(typeof octOverride==='number')?octOverride:inputOct; state.items.push({t:'note',deg:d,oct:o}); render(); save(); }
+  function addNote(d,octOverride){ var o=(typeof octOverride==='number')?octOverride:inputOct; state.items.push({t:'note',deg:d,oct:o}); render(); save(); playNote(d,o); }
   function addGap(){ state.items.push({t:'gap'}); render(); save(); }
   function addBreak(){ state.items.push({t:'break'}); render(); save(); }
   function back(){ state.items.pop(); render(); save(); }
@@ -349,10 +353,42 @@
   }
   $('btnPaste').onclick=function(){ doPaste(false); };
   $('btnPasteAdd').onclick=function(){ doPaste(true); };
+
+  // ---- 피아노 소리 (Web Audio) ----
+  var _ac=null;
+  function audio(){ try{ if(!_ac){ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; _ac=new AC(); } if(_ac.state==='suspended') _ac.resume(); return _ac; }catch(e){ return null; } }
+  var SEMI={1:0,2:2,3:4,4:5,5:7,6:9,7:11};
+  function noteFreq(deg,oct){ return 261.63*Math.pow(2,((SEMI[deg]||0)+12*(oct||0))/12); }
+  function tone(freq,t0,dur){
+    var ac=audio(); if(!ac) return;
+    var g=ac.createGain(); g.connect(ac.destination);
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.linearRampToValueAtTime(0.3,t0+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0008,t0+dur);
+    [[1,1.0],[2,0.42],[3,0.16]].forEach(function(p){
+      var o=ac.createOscillator(); o.type='sine'; o.frequency.value=freq*p[0];
+      var pg=ac.createGain(); pg.gain.value=p[1];
+      o.connect(pg); pg.connect(g); o.start(t0); o.stop(t0+dur+0.06);
+    });
+  }
+  function playNote(deg,oct){ if(state.sound===false) return; var ac=audio(); if(!ac) return; tone(noteFreq(deg,oct), ac.currentTime+0.001, 0.55); }
+  function playAll(){
+    var ac=audio(); if(!ac){ toast('이 브라우저는 소리를 지원하지 않아요'); return; }
+    var t=ac.currentTime+0.06, step=0.42, notes=0;
+    for(var i=0;i<state.items.length;i++){ var it=state.items[i];
+      if(it.t==='note'){ tone(noteFreq(it.deg,it.oct||0), t, 0.5); t+=step; notes++; }
+      else if(it.t==='gap'){ t+=step*0.5; }
+      else if(it.t==='break'){ t+=step*0.8; }
+    }
+    if(notes===0){ toast('먼저 음을 입력해 주세요'); return; }
+    var b=$('btnPlay'); if(b){ b.disabled=true; setTimeout(function(){ b.disabled=false; }, (t-ac.currentTime)*1000+180); }
+  }
+  $('btnPlay').onclick=playAll;
   titleEl.oninput=function(){ state.title=titleEl.value; render(); save(); };
   subEl.oninput=function(){ state.sub=subEl.value; render(); save(); };
   $('optNum').onchange=function(){ state.showNum=this.checked; render(); save(); };
   $('optCap').onchange=function(){ state.caption=this.checked; render(); save(); };
+  $('optSound').onchange=function(){ state.sound=this.checked; save(); };
 
   // 키보드
   document.addEventListener('keydown',function(e){
