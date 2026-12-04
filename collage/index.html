@@ -142,6 +142,7 @@
           <button data-c="2">2칸</button>
           <button data-c="4" class="on">4칸</button>
           <button data-c="6">6칸</button>
+          <button data-c="7">7칸</button>
           <button data-c="8">8칸</button>
           <button data-c="9">9칸</button>
         </div>
@@ -252,6 +253,7 @@
     if(n===2) return o==='land'?{c:2,r:1}:{c:1,r:2};
     if(n===4) return {c:2,r:2};
     if(n===6) return o==='land'?{c:3,r:2}:{c:2,r:3};
+    if(n===7) return o==='land'?{c:4,r:2}:{c:2,r:4};
     if(n===8) return o==='land'?{c:4,r:2}:{c:2,r:4};
     return {c:3,r:3};
   }
@@ -263,7 +265,9 @@
     var cells=[];
     for(var i=0;i<state.cells;i++){
       var col=i%g.c, row=Math.floor(i/g.c);
-      cells.push({x:x0+col*(cw+gap), y:y0+row*(ch+gap), w:cw, h:ch});
+      var inRow=Math.min(g.c, state.cells-row*g.c);
+      var rowW=inRow*cw+(inRow-1)*gap, rowX0=x0+((x1-x0)-rowW)/2;
+      cells.push({x:rowX0+col*(cw+gap), y:y0+row*(ch+gap), w:cw, h:ch});
     }
     return cells;
   }
