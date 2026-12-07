@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "색깔악보 만들기",
+  "short_name": "색깔악보",
+  "description": "유아교육 현장용 색깔악보 만들기 — 숫자키로 계이름을 입력하면 색깔 악보가 되고 PDF·JPG로 저장돼요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF4F0",
+  "theme_color": "#FF8FB1",
+  "categories": ["education", "kids", "music"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
