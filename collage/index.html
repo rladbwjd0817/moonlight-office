@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="유아교육 현장용 사진 콜라주 만들기 — 활동 사진을 격자로 배치하고 제목·날짜를 넣어 PDF·이미지로 저장해요. 사진은 브라우저에서만 처리돼요.">
 <title>사진 콜라주 만들기</title>
+<!-- PWA (설치형 앱) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#FF8FB1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="콜라주">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&display=swap">
@@ -389,6 +399,14 @@
     Promise.all([document.fonts.load('400 44px Jua'),document.fonts.load('400 24px Gaegu')]).catch(function(){}).then(function(){ document.fonts.ready.then(paint); });
   }
 })();
+</script>
+<!-- 서비스워커 등록: 오프라인 + 설치형 앱 -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
 </script>
 </body>
 </html>
