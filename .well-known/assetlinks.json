@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.moonlight_office.twa",
+      "sha256_cert_fingerprints": [
+        "91:39:E9:C9:8E:D2:9B:7F:E4:F7:EF:C6:AD:F1:7D:19:50:8F:17:D1:C5:66:65:87:19:5B:99:9C:71:D6:E3:50"
+      ]
+    }
+  }
+]
