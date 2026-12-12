@@ -118,6 +118,7 @@
     <span class="moon">🌙</span>
     <h1>사진 콜라주 만들기</h1>
     <span class="tag">활동 사진을 예쁘게 모아요 📷</span>
+    <button id="installBtn" type="button" hidden style="margin-left:auto; font-family:var(--hand); font-size:.9rem; color:#fff; background:#e85f97; border:none; border-radius:999px; padding:6px 14px; white-space:nowrap; cursor:pointer; box-shadow:0 4px 12px rgba(232,95,151,.3)">📱 앱으로 설치</button>
     <a href="/dashboard/" style="margin-left:auto; font-family:var(--hand); font-size:.9rem; color:#e85f97; text-decoration:none; border:1.5px solid #f3b6d1; border-radius:999px; padding:5px 13px; white-space:nowrap">📋 대시보드</a>
   </header>
 
@@ -407,6 +408,32 @@
       navigator.serviceWorker.register('sw.js').catch(function () {});
     });
   }
+</script>
+<!-- 앱 설치 버튼: 크롬이 '설치 가능'으로 판단하면 버튼이 자동으로 나타남 -->
+<script>
+  (function () {
+    var btn = document.getElementById('installBtn');
+    if (!btn) return;
+    var deferred = null;
+    // 이미 앱으로 설치돼 standalone으로 열렸으면 버튼 숨김
+    var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                       window.navigator.standalone === true;
+    if (isStandalone) { btn.hidden = true; return; }
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();      // 크롬 기본 배너 대신 우리 버튼으로
+      deferred = e;
+      btn.hidden = false;
+    });
+    btn.addEventListener('click', function () {
+      if (!deferred) {
+        alert('설치 준비 중이에요. 페이지를 새로고침하고 잠시 후 다시 눌러주세요 🙏\n\n또는 크롬 ⋮ 메뉴 → "홈 화면에 추가" 로도 설치돼요.');
+        return;
+      }
+      deferred.prompt();
+      deferred.userChoice.then(function () { deferred = null; btn.hidden = true; });
+    });
+    window.addEventListener('appinstalled', function () { deferred = null; btn.hidden = true; });
+  })();
 </script>
 </body>
 </html>

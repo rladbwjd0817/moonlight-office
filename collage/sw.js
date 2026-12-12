@@ -1,5 +1,5 @@
 // 사진 콜라주 PWA 서비스워커 — 오프라인에서도 열리게 캐시
-const CACHE = 'collage-v1';
+const CACHE = 'collage-v2';
 const CORE = [
   './',
   './index.html',
