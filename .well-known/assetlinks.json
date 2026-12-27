@@ -8,5 +8,15 @@
         "91:39:E9:C9:8E:D2:9B:7F:E4:F7:EF:C6:AD:F1:7D:19:50:8F:17:D1:C5:66:65:87:19:5B:99:9C:71:D6:E3:50"
       ]
     }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.moonlight_office.collage",
+      "sha256_cert_fingerprints": [
+        "95:7D:C8:C4:87:DB:85:13:56:E6:BD:D3:2C:41:C6:D3:6A:DD:89:63:E7:5A:1F:D6:6A:D1:3A:3B:18:9F:32:8C"
+      ]
+    }
   }
 ]
