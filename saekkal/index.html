@@ -134,6 +134,19 @@
   }
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
   .credit{text-align:center; color:var(--muted); font-size:.78rem; margin-top:22px; font-family:var(--hand)}
+  /* 앱처럼 쓰기 안내 팝업 */
+  .appguide-backdrop{position:fixed; inset:0; background:rgba(60,30,45,.45); display:flex; align-items:center; justify-content:center; z-index:9999; padding:20px}
+  .appguide-backdrop[hidden]{display:none}
+  .appguide-card{background:#fff; border-radius:22px; max-width:340px; width:100%; padding:26px 22px 22px; text-align:center; box-shadow:0 18px 50px rgba(0,0,0,.25); position:relative; font-family:var(--hand)}
+  .appguide-x{position:absolute; top:10px; right:12px; border:none; background:none; font-size:1.15rem; color:#c9a; cursor:pointer; line-height:1}
+  .appguide-ico{font-size:2.4rem; line-height:1}
+  .appguide-card h2{margin:.5rem 0 .2rem; font-size:1.15rem; color:#d6477e}
+  .appguide-sub{margin:0 0 1.1rem; color:var(--muted); font-size:.9rem}
+  .appguide-steps{text-align:left; display:flex; flex-direction:column; gap:9px; margin-bottom:12px}
+  .appguide-step{display:flex; gap:10px; align-items:flex-start; background:#fff4f8; border-radius:14px; padding:10px 12px}
+  .appguide-num{flex:0 0 22px; height:22px; border-radius:50%; background:#f3b6d1; color:#fff; font-size:.82rem; display:flex; align-items:center; justify-content:center; margin-top:1px}
+  .appguide-step>span:last-child{font-size:.92rem; color:#5a4652; line-height:1.45}
+  .appguide-note{margin:4px 0 0; font-size:.8rem; color:var(--muted)}
 </style>
 </head>
 <body>
@@ -142,6 +155,7 @@
     <span class="moon">🌙</span>
     <h1>색깔악보 만들기</h1>
     <span class="tag">우리 반 아이들을 위한 계이름 악보 🎵</span>
+    <button id="installBtn" type="button" style="margin-left:auto; font-family:var(--hand); font-size:.9rem; color:#fff; background:#e85f97; border:none; border-radius:999px; padding:6px 14px; white-space:nowrap; cursor:pointer; box-shadow:0 4px 12px rgba(232,95,151,.3)">📱 앱처럼 쓰기</button>
     <a href="/dashboard/" style="margin-left:auto; font-family:var(--hand); font-size:.9rem; color:#e85f97; text-decoration:none; border:1.5px solid #f3b6d1; border-radius:999px; padding:5px 13px; white-space:nowrap">📋 대시보드</a>
   </header>
 
@@ -617,6 +631,92 @@
   }
   window.addEventListener('resize', function(){ /* CSS가 스케일 처리 */ });
 })();
+</script>
+<!-- 앱처럼 쓰기 안내 팝업 -->
+<div id="appGuide" class="appguide-backdrop" hidden>
+  <div class="appguide-card" role="dialog" aria-modal="true" aria-labelledby="agTitle">
+    <button class="appguide-x" id="agClose" type="button" aria-label="닫기">✕</button>
+    <div class="appguide-ico">📱</div>
+    <h2 id="agTitle">홈 화면에 추가하면 앱처럼 써요</h2>
+    <p class="appguide-sub">설치도, 경고도 없이 아이콘으로 바로 열려요 ✨</p>
+    <div id="agSteps" class="appguide-steps"></div>
+    <p class="appguide-note" id="agNote"></p>
+  </div>
+</div>
+<!-- '앱처럼 쓰기' 버튼: 가능하면 즉시설치, 아니면 플랫폼별 안내 -->
+<script>
+  (function () {
+    var btn = document.getElementById('installBtn');
+    var modal = document.getElementById('appGuide');
+    if (!btn || !modal) return;
+    var stepsBox = document.getElementById('agSteps');
+    var noteEl = document.getElementById('agNote');
+    var closeBtn = document.getElementById('agClose');
+    var deferred = null;
+
+    var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                       window.navigator.standalone === true;
+    if (isStandalone) { btn.hidden = true; }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferred = e;
+    });
+    window.addEventListener('appinstalled', function () {
+      deferred = null; btn.hidden = true; closeModal();
+    });
+
+    var ua = navigator.userAgent || '';
+    var isIOS = /iphone|ipad|ipod/i.test(ua) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var isAndroid = /android/i.test(ua);
+
+    function steps() {
+      if (isIOS) return [
+        '사파리(Safari)에서 이 페이지를 열어요',
+        '아래쪽 <b>공유</b> 버튼(⬆️ 네모+화살표)을 눌러요',
+        '<b>&ldquo;홈 화면에 추가&rdquo;</b>를 골라 추가해요'
+      ];
+      if (isAndroid) return [
+        '크롬(Chrome) 오른쪽 위 <b>⋮ 메뉴</b>를 눌러요',
+        '<b>&ldquo;홈 화면에 추가&rdquo;</b>를 골라요',
+        '<b>추가</b>를 누르면 끝! 🎉'
+      ];
+      return [
+        '주소창 오른쪽의 <b>설치 아이콘(⊕)</b>을 눌러요',
+        '없으면 <b>⋮ 메뉴 → 설치</b>를 골라요',
+        '설치하면 창 하나로 앱처럼 열려요'
+      ];
+    }
+    function noteText() {
+      if (isIOS) return '아이폰은 꼭 사파리(Safari)에서 해야 해요.';
+      if (isAndroid) return '“설치” 버튼이 바로 보이면 그걸 눌러도 돼요.';
+      return '';
+    }
+    function openModal() {
+      var html = '';
+      steps().forEach(function (t, i) {
+        html += '<div class="appguide-step"><span class="appguide-num">' + (i + 1) +
+                '</span><span>' + t + '</span></div>';
+      });
+      stepsBox.innerHTML = html;
+      noteEl.textContent = noteText();
+      modal.hidden = false;
+    }
+    function closeModal() { modal.hidden = true; }
+
+    btn.addEventListener('click', function () {
+      if (deferred) {
+        deferred.prompt();
+        deferred.userChoice.then(function () { deferred = null; });
+        return;
+      }
+      openModal();
+    });
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+  })();
 </script>
 <!-- 서비스워커 등록: 오프라인 + 설치형 앱 -->
 <script>

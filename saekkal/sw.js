@@ -1,5 +1,5 @@
 // 색깔악보 PWA 서비스워커 — 오프라인에서도 열리게 캐시
-const CACHE = 'saekkal-v1';
+const CACHE = 'saekkal-v2';
 const CORE = [
   './',
   './index.html',
